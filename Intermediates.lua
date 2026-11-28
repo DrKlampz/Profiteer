@@ -29,7 +29,7 @@ local STATIC = {
   [2997]  = { "Bolt of Woolen Cloth",    1, { { 2592,  3, "Wool Cloth" } } },
   [4305]  = { "Bolt of Silk Cloth",      1, { { 4306,  4, "Silk Cloth" } } },
   [4339]  = { "Bolt of Mageweave",       1, { { 4338,  5, "Mageweave Cloth" } } },
-  [14048] = { "Bolt of Runecloth",       1, { { 14047, 4, "Runecloth" } } },
+  [14048] = { "Bolt of Runecloth",       1, { { 14047, 5, "Runecloth" } } },
   [21840] = { "Bolt of Netherweave",     1, { { 21877, 5, "Netherweave Cloth" } } },
 }
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.48
+
+- Fixed a profession's recipes being saved under the wrong profession: opening Enchanting right after First Aid saved First Aid's recipes as the Enchanting list (and lost the real one). A list identical to another profession's is now recognised as the previous window's and is looked at again a moment later instead of being saved. Lists already saved wrong are cleared at login with a chat message, and saved again correctly the next time you open that profession
+- Fixed Bolt of Runecloth being costed from 4 Runecloth when it takes 5, which made Runecloth bolts, and every craft using them, look cheaper to make than they are
+
 ## 0.12.47
 
 - New: weapon and armor tooltips now say whether to disenchant or sell on the auction house. It compares the item's scanned auction price (after the auction house cut) with the expected value of its disenchant, and gives a one-line verdict with how much more the better choice pays. Turn it off with "Advise disenchant or sell on the auction house" in the Profiteer options

@@ -11,6 +11,52 @@ local ADDON, CP = ...
 local capturing, pending = false, false
 local ignoreUntil = 0
 
+
+------------------------------------------------------------------------
+-- Stale-window guard. When a profession window opens, the game can still be listing the PREVIOUS profession's
+-- recipes for a moment while already naming the new profession. That saved First Aid's recipes under Enchanting
+-- (and the real Enchanting list was lost). A list that is the same as another profession's saved list for this
+-- character is the old window's, so it is not saved; the capture is retried a moment later instead.
+------------------------------------------------------------------------
+local function KeyOf(r) return tostring(r.rid or r.id) .. ":" .. tostring(r.name) end
+
+local function KeySet(...)
+  local set, n = {}, 0
+  for i = 1, select("#", ...) do
+    for _, r in ipairs((select(i, ...)) or {}) do
+      local k = KeyOf(r)
+      if not set[k] then set[k] = true n = n + 1 end
+    end
+  end
+  return set, n
+end
+
+local function Overlap(a, an, b, bn)
+  if an == 0 or bn == 0 then return 0 end
+  local hit = 0
+  for k in pairs(a) do if b[k] then hit = hit + 1 end end
+  return hit / math.max(an, bn)
+end
+
+-- the other profession this character has saved with (nearly) the same recipes as `list` (+ `others`), or nil
+local function SameAsOtherProfession(prof, list, others)
+  local d, ck = CP.db, CP.charKey
+  local mine = d and ck and d.recipes and d.recipes[ck]
+  if not mine then return nil end
+  local new, nn = KeySet(list, others)
+  if nn < 3 then return nil end
+  for other, l in pairs(mine) do
+    if other ~= prof then
+      local old, on = KeySet(l, d.unlearned and d.unlearned[ck] and d.unlearned[ck][other])
+      if Overlap(new, nn, old, on) >= 0.9 then return other end
+    end
+  end
+  return nil
+end
+
+local staleTries = {}
+local Capture   -- defined below
+
 local function Store(prof, list, skipped, unlearned)
   if #list == 0 then return end
   local mine = CP.db.recipes[CP.charKey]
@@ -98,6 +144,17 @@ local function CaptureModern()
     end
   end
 
+  local stale = SameAsOtherProfession(prof, list, others)
+  if stale then
+    staleTries[prof] = (staleTries[prof] or 0) + 1
+    if staleTries[prof] <= 4 and not pending then
+      pending = true
+      CP.After(1.5, function() Capture() end)   -- the window was still showing the previous profession: look again shortly
+    end
+    return
+  end
+  staleTries[prof] = nil
+
   -- unlearned recipes: every profession window lists them, so a craft you could learn is just as visible
   CP.db.unlearned = CP.db.unlearned or {}
   local mineU = CP.db.unlearned[CP.charKey]
@@ -171,7 +228,7 @@ end
 ------------------------------------------------------------------------
 -- Driver
 ------------------------------------------------------------------------
-local function Capture()
+function Capture()
   pending = false
   if capturing or not CP.db or not CP.charKey then return end
   capturing = true
@@ -280,3 +337,41 @@ g:SetScript("OnEvent", function()
   dropPending = true
   CP.After(6, function() dropPending = false pcall(DropOldProfessions) end)
 end)
+
+------------------------------------------------------------------------
+-- Repair: recipe lists already saved by the stale-window bug (two professions of one character holding the
+-- same recipes). Both are dropped, because there is no telling which is the real one; opening each profession
+-- window once saves it again correctly.
+------------------------------------------------------------------------
+local function RepairDuplicates()
+  local d = CP.db
+  if not (d and d.recipes) then return end
+  for ck, profs in pairs(d.recipes) do
+    local names, drop = {}, {}
+    for p in pairs(profs) do names[#names + 1] = p end
+    table.sort(names)
+    for i = 1, #names do
+      for j = i + 1, #names do
+        local a, an = KeySet(profs[names[i]], d.unlearned and d.unlearned[ck] and d.unlearned[ck][names[i]])
+        local b, bn = KeySet(profs[names[j]], d.unlearned and d.unlearned[ck] and d.unlearned[ck][names[j]])
+        if an >= 3 and bn >= 3 and Overlap(a, an, b, bn) >= 0.9 then drop[names[i]] = true drop[names[j]] = true end
+      end
+    end
+    local list = {}
+    for p in pairs(drop) do
+      list[#list + 1] = p
+      profs[p] = nil
+      if d.unlearned and d.unlearned[ck] then d.unlearned[ck][p] = nil end
+      if d.rnames and d.rnames[ck] then d.rnames[ck][p] = nil end
+    end
+    if #list > 0 then
+      table.sort(list)
+      CP:Print(("%s had the same recipes saved under %s. Open each of those profession windows once to save them again."):format(CP.ShortName(ck), table.concat(list, " and ")))
+      CP:Refresh()
+    end
+  end
+end
+
+local rf = CreateFrame("Frame")
+CP.Register(rf, "PLAYER_LOGIN")
+rf:SetScript("OnEvent", function() CP.After(8, function() pcall(RepairDuplicates) end) end)
