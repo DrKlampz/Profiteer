@@ -2,6 +2,7 @@
 
 ## 0.12.48
 
+- New: crests for the window watermark. Pick one from the watermark/emblem list in the Look options: the Horde and Alliance crests, the Alliance lion, Kirin Tor, a Horde symbol, and a crest for every race (Human, Dwarf, Night Elf, Gnome, Draenei, Worgen, Orc, Troll, Tauren, Forsaken, Blood Elf, Goblin, Pandaren). The race and faction crests always show in their own colors
 - Fixed a profession's recipes being saved under the wrong profession: opening Enchanting right after First Aid saved First Aid's recipes as the Enchanting list (and lost the real one). A list identical to another profession's is now recognised as the previous window's and is looked at again a moment later instead of being saved. Lists already saved wrong are cleared at login with a chat message, and saved again correctly the next time you open that profession
 - Fixed Bolt of Runecloth being costed from 4 Runecloth when it takes 5, which made Runecloth bolts, and every craft using them, look cheaper to make than they are
 
