@@ -143,9 +143,11 @@ function DE.Advice(tip, id, deValue)
     return
   end
   local net = ah * (1 - cut)
+  local line = "Disenchant mats ~" .. CP.Money(math.floor(deValue)) .. " vs AH sale ~" .. CP.Money(math.floor(net)) .. " after cut: "
   if deValue > net then
-    tip:AddLine("Profiteer: DISENCHANT, worth about " .. CP.Money(math.floor(deValue - net)) .. " more than selling it (" .. CP.Money(math.floor(net)) .. " after the cut)", 0.4, 1, 0.4)
+    tip:AddLine("Profiteer: " .. line .. "DISENCHANT (+" .. CP.Money(math.floor(deValue - net)) .. ")", 0.4, 1, 0.4)
   else
-    tip:AddLine("Profiteer: SELL on the auction house, about " .. CP.Money(math.floor(net - deValue)) .. " more than disenchanting (" .. CP.Money(math.floor(net)) .. " after the cut)", 1, 0.82, 0)
+    tip:AddLine("Profiteer: " .. line .. "SELL on the AH (+" .. CP.Money(math.floor(net - deValue)) .. ")", 1, 0.82, 0)
   end
+end
 end
