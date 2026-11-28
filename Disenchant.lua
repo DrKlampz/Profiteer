@@ -135,18 +135,17 @@ function DE.Advice(tip, id, deValue)
   local ah = Price(id)
   local cut = CP.db.settings.ahCut or 0.05
   if IsBound(tip) then
-    tip:AddLine("Profiteer: bound to you, so disenchant it or vendor it (it cannot be auctioned)", 0.4, 1, 0.4)
+    tip:AddLine("Profiteer: bound, can't auction. Disenchant or vendor", 0.4, 1, 0.4)
     return
   end
   if not ah then
-    tip:AddLine("Profiteer: no auction price scanned for this item yet", 0.6, 0.6, 0.6)
+    tip:AddLine("Profiteer: no AH price scanned yet", 0.6, 0.6, 0.6)
     return
   end
   local net = ah * (1 - cut)
-  local line = "Disenchant mats ~" .. CP.Money(math.floor(deValue)) .. " vs AH sale ~" .. CP.Money(math.floor(net)) .. " after cut: "
   if deValue > net then
-    tip:AddLine("Profiteer: " .. line .. "DISENCHANT (+" .. CP.Money(math.floor(deValue - net)) .. ")", 0.4, 1, 0.4)
+    tip:AddLine("Profiteer: DISENCHANT, " .. CP.Money(math.floor(deValue - net)) .. " over AH", 0.4, 1, 0.4)
   else
-    tip:AddLine("Profiteer: " .. line .. "SELL on the AH (+" .. CP.Money(math.floor(net - deValue)) .. ")", 1, 0.82, 0)
+    tip:AddLine("Profiteer: SELL on AH, " .. CP.Money(math.floor(net - deValue)) .. " over DE", 1, 0.82, 0)
   end
 end

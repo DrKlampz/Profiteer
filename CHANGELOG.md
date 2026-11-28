@@ -2,7 +2,7 @@
 
 ## 0.12.47
 
-- New: weapon and armor tooltips now say whether to disenchant or sell on the auction house. It compares the item's scanned auction price (after the auction house cut) with the expected value of its disenchant, and says which pays more and by how much. Items bound to you say they cannot be auctioned, and items with no scanned price say so. Turn it off with "Advise disenchant or sell on the auction house" in the Profiteer options
+- New: weapon and armor tooltips now say whether to disenchant or sell on the auction house. It compares the item's scanned auction price (after the auction house cut) with the expected value of its disenchant, and gives a one-line verdict with how much more the better choice pays. Turn it off with "Advise disenchant or sell on the auction house" in the Profiteer options
 
 ## 0.12.46
 
