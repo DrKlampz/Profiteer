@@ -24,7 +24,7 @@ local LIST = {
     { key = "soft_gong", name = "Soft gong", files = { "mailsnd_soft_gong.ogg" } },
     { key = "mine", name = "Cash register", files = { "cash_register.ogg", "kaching.mp3" } },
     { key = "money", name = "Money", files = { "money.ogg", "money.mp3" } },
-    { key = "iceyay", name = "Ice Cube - Yay Yayee", files = { "iceyay.ogg", "iceyay.mp3" } },
+    { key = "iceyay", name = "Yay Yayee", files = { "iceyay.ogg", "iceyay.mp3" } },
     { key = "yeahboy", name = "Yeah Boyyy", files = { "yeahboy.ogg", "yeahboy.mp3" } },
     { key = "sonic", name = "Sonic coin", files = { "soniccoin.ogg", "soniccoin.mp3" } },
     { key = "register", name = "Cash register (synth)", files = { "register_synth.ogg" } },
