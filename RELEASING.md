@@ -8,8 +8,8 @@
    (This creates a new Wago page wired to GitHub releases.)
 
 ## Every release after that
-1. Bump `## Version:` in `Profiteer.toc` and add a section to `CHANGELOG.md`.
-2. Run `.\release.ps1`.
+1. Add a new version section at the top of `CHANGELOG.md` and push. The release workflow tags that version and publishes it.
+   (`Profiteer.toc` says `@project-version@`, which the packager fills in from the tag. `release.ps1` is only the old manual route.)
 
 ## Optional: CurseForge / Wago uploads from the Action
 Add repository secrets `CF_API_KEY` and `WAGO_API_TOKEN`, and put `## X-Curse-Project-ID:` /

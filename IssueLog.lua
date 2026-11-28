@@ -58,6 +58,7 @@ if not D or (D.v or 0) < VERSION then
                 if e.kind == kind and e.what == what and e.msg == msg then
                     e.n = (e.n or 1) + 1
                     e.last = now
+                    e.ver = reg.version   -- it happened again on this version
                     return
                 end
             end
@@ -374,15 +375,24 @@ T("issue log records and reads back", function()
     if #list > n then table.remove(list) end
     return ok
 end)
+-- Only what happened on THIS version counts: an error from an older version that has since been fixed
+-- would otherwise fail this test for ever.
+local function Count(kind)
+    local c, old = 0, 0
+    for _, e in ipairs(D.List(ADDON)) do
+        if e.kind == kind then
+            if e.ver == nil or e.ver == version then c = c + (e.n or 1) else old = old + (e.n or 1) end
+        end
+    end
+    return c, old
+end
 T("no Lua errors logged", function()
-    local c = 0
-    for _, e in ipairs(D.List(ADDON)) do if e.kind == "lua" then c = c + (e.n or 1) end end
-    return c == 0, c .. " error(s) in the log"
+    local c, old = Count("lua")
+    return c == 0, c .. " error(s) in the log" .. (old > 0 and (" (" .. old .. " more from an older version, not counted)") or "")
 end)
 T("no blocked actions logged", function()
-    local c = 0
-    for _, e in ipairs(D.List(ADDON)) do if e.kind == "blocked" then c = c + (e.n or 1) end end
-    return c == 0, c .. " blocked action(s) in the log"
+    local c, old = Count("blocked")
+    return c == 0, c .. " blocked action(s) in the log" .. (old > 0 and (" (" .. old .. " more from an older version, not counted)") or "")
 end)
 
 local S = {}

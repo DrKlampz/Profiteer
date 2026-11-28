@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.49
+
+- Fixed the version Profiteer reports (in /pf, the issue log and its tests) being stuck on an old number: the add-on file named a fixed version that was not updated with each release. It now takes the real release version
+- The issue log's self-test ("no Lua errors logged", "no blocked actions logged") now only counts what happened on the current version. Entries from an older, since fixed version are still listed but no longer make the test fail
+
 ## 0.12.48
 
 - New: crests for the window watermark. Pick one from the watermark/emblem list in the Look options: the Horde and Alliance crests, the Alliance lion, Kirin Tor, a Horde symbol, and a crest for every race (Human, Dwarf, Night Elf, Gnome, Draenei, Worgen, Orc, Troll, Tauren, Forsaken, Blood Elf, Goblin, Pandaren). The race and faction crests always show in their own colors
