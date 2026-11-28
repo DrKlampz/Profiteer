@@ -21,6 +21,7 @@ Intermediates.lua
 Inventory.lua
 Scanner.lua
 Kaching.lua
+PersonalSounds.lua
 Ledger.lua
 Analyzer.lua
 AHCommon.lua

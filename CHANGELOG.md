@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.50
+
+- New: 30 more sounds to pick for the sale alert (chimes, doorbells, marimba and more). The list is longer, so its window scrolls. Your saved choice is unchanged
+
 ## 0.12.49
 
 - Fixed the version Profiteer reports (in /pf, the issue log and its tests) being stuck on an old number: the add-on file named a fixed version that was not updated with each release. It now takes the real release version

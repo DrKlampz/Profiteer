@@ -5,30 +5,57 @@ local K = {}
 CP.Kaching = K
 local MEDIA = "Interface\\AddOns\\Profiteer\\Media\\"
 
--- files in the Media folder, then sounds built into the game
+-- the sound files that ship with the add-on, then the game's own sounds
 local LIST = {
-    { key = "mine",     name = "Cash Register", files = { "cash_register.ogg", "kaching.mp3" } },
-    { key = "money",    name = "Money", files = { "money.ogg", "money.mp3" } },
-    { key = "iceyay",   name = "Ice Cube - Yay Yayee", files = { "iceyay.ogg", "iceyay.mp3" } },
-    { key = "yeahboy",  name = "Yeah Boyyy", files = { "yeahboy.ogg", "yeahboy.mp3" } },
-    { key = "sonic",    name = "Sonic Coin", files = { "soniccoin.ogg", "soniccoin.mp3" } },
-        { key = "mine6",    name = "Your own sound (save as Media\\mysound.mp3)", files = { "mysound.mp3" } },
-    { key = "register", name = "Profiteer: cash register", files = { "register_synth.ogg" } },
-    { key = "soft",     name = "Profiteer: soft register ding",   files = { "register_soft.ogg" } },
-    { key = "bell",     name = "Profiteer: bell ding",            files = { "bell_ding.ogg" } },
-    { key = "clink",    name = "Profiteer: single coin clink",    files = { "coin_clink.ogg" } },
-    { key = "jingle",   name = "Profiteer: coins jingling",       files = { "coin_jingle.ogg" } },
-    { key = "pour",     name = "Profiteer: pile of coins", files = { "coin_pour.ogg" } },
-    { key = "vendor",   name = "Game: vendor coins",   kit = "LOOT_WINDOW_COIN_SELL", id = 891 },
-    { key = "ah",       name = "Game: auction house bell", kit = "AUCTION_WINDOW_OPEN", id = 5274 },
-    { key = "quest",    name = "Game: quest complete", kit = "IG_QUEST_LIST_COMPLETE", id = 878 },
-    { key = "level",    name = "Game: level up",       kit = "LEVELUP", id = 888 },
+    { key = "mail_chime", name = "Mail chime", files = { "mailsnd_mail_chime.ogg" } },
+    { key = "doorbell", name = "Doorbell", files = { "mailsnd_doorbell.ogg" } },
+    { key = "typewriter_bell", name = "Typewriter bell", files = { "mailsnd_typewriter_bell.ogg" } },
+    { key = "letter_swish", name = "Letter swish and ding", files = { "mailsnd_letter_swish.ogg" } },
+    { key = "glass", name = "Glass ting", files = { "mailsnd_glass.ogg" } },
+    { key = "arpeggio_up", name = "Marimba, going up", files = { "mailsnd_arpeggio_up.ogg" } },
+    { key = "arpeggio_down", name = "Marimba, going down", files = { "mailsnd_arpeggio_down.ogg" } },
+    { key = "xylophone", name = "Xylophone", files = { "mailsnd_xylophone.ogg" } },
+    { key = "harp", name = "Harp sweep", files = { "mailsnd_harp.ogg" } },
+    { key = "sparkle", name = "Sparkle", files = { "mailsnd_sparkle.ogg" } },
+    { key = "fanfare", name = "Little fanfare", files = { "mailsnd_fanfare.ogg" } },
+    { key = "coins", name = "Coins", files = { "mailsnd_coins.ogg" } },
+    { key = "double_blip", name = "Two blips", files = { "mailsnd_double_blip.ogg" } },
+    { key = "pop", name = "Pop", files = { "mailsnd_pop.ogg" } },
+    { key = "soft_gong", name = "Soft gong", files = { "mailsnd_soft_gong.ogg" } },
+    { key = "mine", name = "Cash register", files = { "cash_register.ogg", "kaching.mp3" } },
+    { key = "money", name = "Money", files = { "money.ogg", "money.mp3" } },
+    { key = "iceyay", name = "Ice Cube - Yay Yayee", files = { "iceyay.ogg", "iceyay.mp3" } },
+    { key = "yeahboy", name = "Yeah Boyyy", files = { "yeahboy.ogg", "yeahboy.mp3" } },
+    { key = "sonic", name = "Sonic coin", files = { "soniccoin.ogg", "soniccoin.mp3" } },
+    { key = "register", name = "Cash register (synth)", files = { "register_synth.ogg" } },
+    { key = "soft", name = "Soft register ding", files = { "register_soft.ogg" } },
+    { key = "bell", name = "Bell ding", files = { "bell_ding.ogg" } },
+    { key = "clink", name = "Single coin clink", files = { "coin_clink.ogg" } },
+    { key = "jingle", name = "Coins jingling", files = { "coin_jingle.ogg" } },
+    { key = "pour", name = "Pile of coins", files = { "coin_pour.ogg" } },
+    { key = "tell", name = "Game: whisper", kit = "TELL_MESSAGE", id = 3081 },
+    { key = "vendor", name = "Game: vendor coins", kit = "LOOT_WINDOW_COIN_SELL", id = 891 },
+    { key = "quest", name = "Game: quest complete", kit = "IG_QUEST_LIST_COMPLETE", id = 878 },
+    { key = "level", name = "Game: level up", kit = "LEVELUP", id = 888 },
+    { key = "ready", name = "Game: ready check", kit = "READY_CHECK", id = 8960 },
+    { key = "raidwarn", name = "Game: raid warning", kit = "RAID_WARNING", id = 8959 },
+    { key = "ah", name = "Game: auction house bell", kit = "AUCTION_WINDOW_OPEN", id = 5274 },
+    { key = "ah_close", name = "Game: auction house close", kit = "AUCTION_WINDOW_CLOSE", id = 5275 },
+    { key = "ping", name = "Game: map ping", kit = "MAP_PING", id = 3175 },
+    { key = "check_on", name = "Game: checkbox click", kit = "IG_MAINMENU_OPTION_CHECKBOX_ON", id = 856 },
+    { key = "mine6", name = "Your own sound (Media\\mysound.ogg or .mp3)", files = { "mysound.ogg", "mysound.mp3" } },
 }
 K.List = LIST
 
 local function S() return CP.db and CP.db.settings or {} end
 function K.Enabled() return S().kaching ~= false end
-local function Find(key) for _, e in ipairs(LIST) do if e.key == key then return e end end return LIST[2] end
+local function Find(key) for _, e in ipairs(LIST) do if e.key == key then return e end end return Find("mine") end
+
+-- extra sounds added by another file (PersonalSounds.lua keeps the ones you copied in yourself)
+function K.Add(key, name, file)
+    for _, e in ipairs(LIST) do if e.key == key then return end end
+    table.insert(LIST, #LIST, { key = key, name = name, files = { file }, dir = "personal\\" })   -- before "Your own sound", which stays last
+end
 local OLD = { mine2 = "money", mine3 = "iceyay", mine4 = "yeahboy", mine5 = "sonic" }   -- names from an earlier version
 function K.Current()
     local s = S()
@@ -39,7 +66,7 @@ end
 function K.PlayEntry(e)
     if e.files then
         for _, f in ipairs(e.files) do
-            local ok, will = pcall(PlaySoundFile, MEDIA .. f, "Master")
+            local ok, will = pcall(PlaySoundFile, MEDIA .. (e.dir or "") .. f, "Master")
             if ok and will ~= false then return true, f end   -- some clients return nothing for a file that plays fine
         end
         return false
@@ -68,6 +95,24 @@ end
 -- Picker window
 ---------------------------------------------------------------------------
 local win
+local VISIBLE, offset = 16, 0
+local function Layout()
+    if not win then return end
+    local maxOff = math.max(0, #LIST - VISIBLE)
+    if offset > maxOff then offset = maxOff end
+    if offset < 0 then offset = 0 end
+    for i, row in ipairs(win.rows) do
+        local pos = i - offset
+        if pos >= 1 and pos <= VISIBLE then
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 14, -62 - (pos - 1) * 24)
+            row:Show()
+        else
+            row:Hide()
+        end
+    end
+    if win.more then win.more:SetText(#LIST > VISIBLE and ("Scroll for more (" .. (offset + 1) .. "-" .. math.min(#LIST, offset + VISIBLE) .. " of " .. #LIST .. ")") or "") end
+end
 local function Refresh()
     if not win then return end
     local cur = K.Current().key
@@ -80,7 +125,7 @@ end
 
 local function Build()
     win = CreateFrame("Frame", "ProfiteerSoundPicker", UIParent, "BackdropTemplate")
-    win:SetSize(380, 56 + #LIST * 24 + 40)
+    win:SetSize(380, 56 + VISIBLE * 24 + 40)
     win:SetPoint("CENTER")
     win:SetFrameStrata("DIALOG")
     win:SetMovable(true) win:EnableMouse(true) win:SetClampedToScreen(true)
@@ -112,7 +157,6 @@ local function Build()
     for i, e in ipairs(LIST) do
         local b = CreateFrame("Button", nil, win)
         b:SetSize(352, 22)
-        b:SetPoint("TOPLEFT", 14, -62 - (i - 1) * 24)
         local hl = b:CreateTexture(nil, "HIGHLIGHT") hl:SetAllPoints() hl:SetColorTexture(1, 1, 1, 0.08)
         b.check = b:CreateFontString(nil, "OVERLAY", "GameFontNormal") b.check:SetPoint("LEFT", 4, 0) b.check:SetText(">")
         b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -129,6 +173,13 @@ local function Build()
     local hint = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("BOTTOMLEFT", 14, 12)
     hint:SetText("Click a sound to hear it and pick it.")
+    local more = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    more:SetPoint("BOTTOMRIGHT", -14, 12)
+    win.more = more
+    win:EnableMouseWheel(true)
+    win:SetScript("OnMouseWheel", function(_, delta) offset = offset - delta * 3 Layout() end)
+    offset = 0
+    Layout()
 end
 
 function K.Picker()
