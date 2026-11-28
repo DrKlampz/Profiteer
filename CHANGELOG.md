@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.47
+
+- New: weapon and armor tooltips now say whether to disenchant or sell on the auction house. It compares the item's scanned auction price (after the auction house cut) with the expected value of its disenchant, and says which pays more and by how much. Items bound to you say they cannot be auctioned, and items with no scanned price say so. Turn it off with "Advise disenchant or sell on the auction house" in the Profiteer options
+
 ## 0.12.46
 
 - Fixed the shopping list and Plan tab not counting what the current character carries: on some clients the game's item count was not available, so a craft's materials in your own bags were listed as "to buy". The count now also uses this character's saved inventory

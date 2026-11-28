@@ -109,5 +109,43 @@ function DE.Tip(tip, id)
       if pr then total = total + o[1] * pr * (o[4] + o[5]) / 2 known = true end
     end
   end
-  if known then tip:AddDoubleLine("Expected value", CP.Money(total), 1, 1, 1, 1, 1, 1) end
+  if known then
+    tip:AddDoubleLine("Expected value", CP.Money(total), 1, 1, 1, 1, 1, 1)
+    if CP.db.settings.deAdvice ~= false then
+      local ok, err = pcall(DE.Advice, tip, id, total)
+      if not ok and CP.RecordError then CP.RecordError("disenchant advice", err) end
+    end
+  end
+end
+
+-- true when the tooltip says the item is bound to you (it cannot be put on the auction house)
+local function IsBound(tip)
+  local name = tip.GetName and tip:GetName()
+  if not name then return false end
+  for i = 2, (tip.NumLines and tip:NumLines() or 0) do
+    local fs = _G[name .. "TextLeft" .. i]
+    local t = fs and fs.GetText and fs:GetText()
+    if type(t) == "string" and (t == "Soulbound" or t == "Binds when picked up" or t:find("Soulbound", 1, true)) then return true end
+  end
+  return false
+end
+
+-- Sell or disenchant: the auction price after the house's cut against what the disenchant is expected to fetch.
+function DE.Advice(tip, id, deValue)
+  local ah = Price(id)
+  local cut = CP.db.settings.ahCut or 0.05
+  if IsBound(tip) then
+    tip:AddLine("Profiteer: bound to you, so disenchant it or vendor it (it cannot be auctioned)", 0.4, 1, 0.4)
+    return
+  end
+  if not ah then
+    tip:AddLine("Profiteer: no auction price scanned for this item yet", 0.6, 0.6, 0.6)
+    return
+  end
+  local net = ah * (1 - cut)
+  if deValue > net then
+    tip:AddLine("Profiteer: DISENCHANT, worth about " .. CP.Money(math.floor(deValue - net)) .. " more than selling it (" .. CP.Money(math.floor(net)) .. " after the cut)", 0.4, 1, 0.4)
+  else
+    tip:AddLine("Profiteer: SELL on the auction house, about " .. CP.Money(math.floor(net - deValue)) .. " more than disenchanting (" .. CP.Money(math.floor(net)) .. " after the cut)", 1, 0.82, 0)
+  end
 end
