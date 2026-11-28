@@ -150,4 +150,3 @@ function DE.Advice(tip, id, deValue)
     tip:AddLine("Profiteer: " .. line .. "SELL on the AH (+" .. CP.Money(math.floor(net - deValue)) .. ")", 1, 0.82, 0)
   end
 end
-end
