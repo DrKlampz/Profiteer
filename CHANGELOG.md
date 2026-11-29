@@ -8,6 +8,7 @@
 - New: "Buy up to" and "Profit if bought" now update by themselves a moment after your gold or your bags change (spend, sell, loot), while the Crafts list is open
 - Fixed: the plan and "Buy up to" priced materials from the last full scan, even after Live prices had seen cheaper listings. "Live prices" now also keeps every listing it saw, and the plan uses those whenever they are newer than the last scan, so its cost matches the Shopping tab
 - Fixed: the plan did not say when it had left something out of the shopping list because you already hold it (for example 5 Copper Bar on another character, so 5 fewer copper than tin is bought). It now lists "Using what you already hold" with how many and on which character, and reminds you that items on another character have to be mailed over first
+- Fixed: on the shopping list for a craft, the line at the top and the rows disagreed (32 powder at the top, 29 "to buy" in the row) because the top counts whole auction listings. The rows and the amount in the buy box now use the same numbers as the plan
 
 ## 0.12.50
 

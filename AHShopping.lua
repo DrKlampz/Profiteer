@@ -28,7 +28,13 @@ local function Have(id)
   end
   return n
 end
-local function Need(e) return math.max(0, (e.want or 1) - Have(e.id)) end
+local function Need(e)
+  -- when the list comes with a plan, the amount to buy is the plan's (it buys whole listings, so it can be a little more
+  -- than the bare need); the other rows are alternatives and show what is still missing
+  local plan = S.context and type(S.context.plan) == "table" and S.context.plan
+  if plan and plan.buys and not e.hdr and plan.buys[e.id] then return plan.buys[e.id] end
+  return math.max(0, (e.want or 1) - Have(e.id))
+end
 
 local function SetStatus(t) if W.status then W.status:SetText(t or "") end end
 
@@ -639,7 +645,7 @@ function S.Draw()
       r.name:SetText(Name(it.id))
       r.name:SetTextColor(QualityColor(it.id))
       local have, want = Have(it.id), it.want or 1
-      local need = math.max(0, want - have)
+      local need = Need(it)
       local scanned = CP.db.prices[it.id]
       local low = scanned and scanned.min
       if idx == sel and state.results and state.results[1] and state.results[1].price then low = state.results[1].price end
