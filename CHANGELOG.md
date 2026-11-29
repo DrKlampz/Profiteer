@@ -6,6 +6,7 @@
 - Fixed: the plan did not count the extra crafts a recipe needs when it makes more than one at a time (a bar that makes 2 and is needed 5 times is crafted 3 times, not 2.5). It could tell you to buy too few materials. It now counts whole crafts, shows "Left over" when something is spare, and suggests the nearest amount that uses everything up. The amount it starts you on avoids leftovers when a close one exists
 - Fixed: the plan told you to buy an exact number of a material (12 copper ore) when the auction house only sells whole listings, so buying it left spares behind (a 20 stack leaves 8). It now picks the listings that cover the amount for the least gold with the least spare, and shows what is left over
 - New: "Buy up to" and "Profit if bought" now update by themselves a moment after your gold or your bags change (spend, sell, loot), while the Crafts list is open
+- Fixed: the plan and "Buy up to" priced materials from the last full scan, even after Live prices had seen cheaper listings. "Live prices" now also keeps every listing it saw, and the plan uses those whenever they are newer than the last scan, so its cost matches the Shopping tab
 
 ## 0.12.50
 

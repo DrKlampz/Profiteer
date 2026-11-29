@@ -201,6 +201,18 @@ end
 function CP:Ladder(id)
   local l = self.db.listings and self.db.listings[id]
   local out = {}
+  -- a live price check newer than the last full scan saw the listings as they are now: use those
+  local live = self.db.liveLadder and self.db.liveLadder[id]
+  if live and type(live.steps) == "table" and #live.steps > 0 and (not l or (live.t or 0) >= (l.t or 0)) then
+    for _, st in ipairs(live.steps) do
+      if st[1] and st[2] and st[3] and st[2] > 0 then out[#out + 1] = { st[1], st[2] * st[3], st[2] } end
+    end
+    if #out > 0 then
+      table.sort(out, function(a, b) return a[1] < b[1] end)
+      return out
+    end
+    out = {}
+  end
   for sig, e in pairs((l and type(l.sigs) == "table") and l.sigs or {}) do
     local count, total = tostring(sig):match("^(%d+)x(%d+)$")
     count, total = tonumber(count), tonumber(total)

@@ -43,7 +43,22 @@ local function Store(id, units, listings, totalQty)
   CP.db.prices[id] = e
 end
 
+-- remember every listing the search showed, so the plan prices from what is up now and not from the last full scan
+local function KeepLadder(id, rows)
+  if #rows == 0 or not CP.db.liveLadder then return end
+  local by, steps = {}, {}
+  for _, r in ipairs(rows) do
+    local k = r[1] .. "x" .. r[2]
+    local st = by[k]
+    if st then st[3] = st[3] + 1 else st = { r[1], r[2], 1 } by[k] = st steps[#steps + 1] = st end
+  end
+  table.sort(steps, function(a, b) return a[1] < b[1] end)
+  while #steps > 120 do table.remove(steps) end
+  CP.db.liveLadder[id] = { t = time(), steps = steps }
+end
+
 local function ReadCommodity(id)
+  local rows = {}
   local units, lst, total = {}, 0, 0
   local n = C_AuctionHouse.GetNumCommoditySearchResults(id) or 0
   for i = 1, n do
@@ -51,6 +66,7 @@ local function ReadCommodity(id)
     if r and r.unitPrice then
       lst = lst + 1
       total = total + (r.quantity or 1)
+      rows[#rows + 1] = { r.unitPrice, r.quantity or 1 }
       for _ = 1, math.min(3, r.quantity or 1) do
         units[#units + 1] = r.unitPrice
       end
@@ -59,12 +75,14 @@ local function ReadCommodity(id)
   -- keep only the cheapest three units (results arrive cheapest first)
   while #units > 3 do table.remove(units) end
   Store(id, units, lst, total)
+  KeepLadder(id, rows)
   if L.running then updated = updated + 1 end
 end
 
 local function ReadItems(key)
   local id = key and key.itemID
   if not id then return end
+  local rows = {}
   local units, lst, total = {}, 0, 0
   local n = C_AuctionHouse.GetNumItemSearchResults(key) or 0
   for i = 1, n do
@@ -74,11 +92,13 @@ local function ReadItems(key)
       lst = lst + 1
       total = total + c
       units[#units + 1] = r.buyoutAmount / c
+      rows[#rows + 1] = { r.buyoutAmount / c, c }
     end
   end
   table.sort(units)
   while #units > 3 do table.remove(units) end
   Store(id, units, lst, total)
+  KeepLadder(id, rows)
   if L.running then updated = updated + 1 end
 end
 

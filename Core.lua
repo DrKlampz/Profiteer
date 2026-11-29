@@ -20,6 +20,7 @@ local DEFAULTS = {
   worth = {},      -- [day][charKey] = { s = gold at first sight that day, e = latest }
   myAuctions = {}, -- [charKey] = { t, items = { {name, n, ask, sold} } }  what each character has listed
   listings = {},   -- [itemID] = { t, sigs }  last scan's listings, for sales tracking
+  liveLadder = {}, -- [itemID] = { t, steps = { {unit price, listing size, how many} } }  the listings the last live price check saw
   lastScan = 0,
   sessions = 0,    -- how many times this file has been loaded (persistence check)
   settings = {
@@ -243,7 +244,7 @@ end
 local REALM_KEYS = {
   recipes = true, unlearned = true, prices = true, inventory = true, chars = true, history = true,
   ledger = true, ledgerChars = true, ledgerItems = true, ledgerDC = true, worth = true,
-  myAuctions = true, mailGold = true, rnames = true, listings = true, lastScan = true, lastReplicate = true, lastScanAH = true,
+  myAuctions = true, mailGold = true, rnames = true, listings = true, liveLadder = true, lastScan = true, lastReplicate = true, lastScanAH = true,
 }
 local CHAR_KEYED = { "recipes", "unlearned", "inventory", "chars", "myAuctions", "mailGold", "ledgerChars", "rnames" }
 local DAY_KEYED_BY_CHAR = { "worth", "ledgerDC" }   -- [day][charKey]
@@ -450,7 +451,7 @@ f:SetScript("OnEvent", CP.Safe("init", function(_, event, arg1, arg2)
     -- per-stack totals, so stored prices, history and sales data are wrong.
     if (CP.db.schema or 0) < 2 then
       CP.db.settings.replicateUnit = "total"
-      CP.db.prices, CP.db.history, CP.db.listings = {}, {}, {}
+      CP.db.prices, CP.db.history, CP.db.listings, CP.db.liveLadder = {}, {}, {}, {}
       CP.db.lastScan, CP.db.lastReplicate = 0, 0
       CP.db.schema = 2
       CP.migrated = true
@@ -773,6 +774,7 @@ SlashCmdList["PROFITEER"] = function(msg)
     CP.db.prices = {}
     CP.db.history = {}
     CP.db.listings = {}
+    CP.db.liveLadder = {}
     CP.db.lastScan = 0
     CP:Print("Price data and history cleared.")
     CP:Refresh()
