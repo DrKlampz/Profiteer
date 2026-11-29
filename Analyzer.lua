@@ -205,7 +205,7 @@ function CP:Ladder(id)
     local count, total = tostring(sig):match("^(%d+)x(%d+)$")
     count, total = tonumber(count), tonumber(total)
     if count and total and count > 0 and e.c and e.c > 0 then
-      out[#out + 1] = { total / count, count * e.c }
+      out[#out + 1] = { total / count, count * e.c, count }   -- price each, units listed, size of one listing
     end
   end
   if #out == 0 then

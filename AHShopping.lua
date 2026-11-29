@@ -193,16 +193,47 @@ local function LadderCost(id, qty)
     local c = CP:DirectCost(id)
     return c and c * qty or nil
   end
-  local total, left, last = 0, qty, 0
+  -- the auction house sells whole listings (a stack of 20 can't be bought 12 at a time), so work out which listings
+  -- cover the amount for the least gold, and with the least spare when the gold is the same
+  local list = {}
   for _, step in ipairs(ladder) do
-    if left <= 0 then break end
-    local take = math.min(left, step[2])
-    total = total + take * step[1]
-    left = left - take
-    last = step[1]
+    local size = math.max(1, step[3] or 1)
+    local n = math.max(1, math.floor(step[2] / size))
+    for _ = 1, math.min(n, 40) do list[#list + 1] = { size = size, price = step[1] } end
   end
-  if left > 0 then total = total + left * last end        -- past what is listed: assume the last price
-  return total
+  table.sort(list, function(x, y) if x.price ~= y.price then return x.price < y.price end return x.size > y.size end)
+  if #list > 80 then for i = #list, 81, -1 do list[i] = nil end end
+  local listed = 0
+  for _, l in ipairs(list) do listed = listed + l.size end
+  if listed >= qty and qty <= 400 then
+    local INF = math.huge
+    local cost, units = { [0] = 0 }, { [0] = 0 }
+    for j = 1, qty do cost[j] = INF units[j] = 0 end
+    for _, l in ipairs(list) do
+      local add = l.size * l.price
+      for j = qty, 1, -1 do
+        local from = j - l.size
+        if from < 0 then from = 0 end
+        local c = cost[from] + add
+        if c < INF then
+          local u = units[from] + l.size
+          if c < cost[j] or (c == cost[j] and u < units[j]) then cost[j], units[j] = c, u end
+        end
+      end
+    end
+    if cost[qty] < INF then return cost[qty], units[qty] end
+  end
+  -- too much to work out exactly (or not enough listed): take the cheapest first, then the last price for the rest
+  local total, left, last, units = 0, qty, 0, 0
+  for _, l in ipairs(list) do
+    if left <= 0 then break end
+    total = total + l.size * l.price
+    units = units + l.size
+    left = left - l.size
+    last = l.price
+  end
+  if left > 0 then total = total + left * last units = units + left end
+  return total, units
 end
 
 local function CopyTable(t) local o = {} for k, v in pairs(t) do o[k] = v end return o end
@@ -221,7 +252,7 @@ local function Eval(id, qty, stock, out, depth)
     if not (ahC and ahC < vendor * qty) then out.vendor = out.vendor + vendor * qty return vendor * qty end
   end
   local plan = depth < 4 and CP:MakePlan(id)
-  local buyC = LadderCost(id, math.ceil(qty - 1e-9))
+  local buyC, units = LadderCost(id, math.ceil(qty - 1e-9))
   if plan then
     local order2 = {}
     for k, v in ipairs(out.order) do order2[k] = v end
@@ -247,11 +278,19 @@ local function Eval(id, qty, stock, out, depth)
     end
   end
   if buyC then
-    out.buys[id] = (out.buys[id] or 0) + math.ceil(qty - 1e-9)
+    local bought = math.max(units or 0, math.ceil(qty - 1e-9))
+    out.buys[id] = (out.buys[id] or 0) + bought
+    local extra = bought - math.ceil(qty - 1e-9)
+    if extra > 0 then                               -- a whole listing was bought: the rest is left over
+      out.left[id] = (out.left[id] or 0) + extra
+      stock[id] = (stock[id] or 0) + extra
+    end
     return buyC
   end
   return 0
 end
+
+S.LadderCost = LadderCost
 
 function S.MakePlanFor(g, crafts)
   local stock, out = {}, { buys = {}, vendor = 0, makes = {}, order = {}, left = {} }
