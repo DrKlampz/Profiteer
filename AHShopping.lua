@@ -225,15 +225,24 @@ local function Eval(id, qty, stock, out, depth)
   if plan then
     local order2 = {}
     for k, v in ipairs(out.order) do order2[k] = v end
-    local stock2, out2 = CopyTable(stock), { buys = CopyTable(out.buys), vendor = out.vendor, makes = CopyTable(out.makes), order = order2 }
+    local stock2, out2 = CopyTable(stock), { buys = CopyTable(out.buys), vendor = out.vendor, makes = CopyTable(out.makes), order = order2, left = CopyTable(out.left) }
     local mk = 0
-    for _, i in ipairs(plan.inputs) do mk = mk + Eval(i.id, i.count * qty / (plan.yield or 1), stock2, out2, depth + 1) end
+    -- crafts come in whole numbers: a recipe that makes 2 and is needed 5 times is made 3 times (6 come out, 1 is left)
+    local yld = math.max(1, plan.yield or 1)
+    local nCrafts = math.ceil(qty / yld - 1e-9)
+    local spare = nCrafts * yld - math.ceil(qty - 1e-9)
+    for _, i in ipairs(plan.inputs) do mk = mk + Eval(i.id, i.count * nCrafts, stock2, out2, depth + 1) end
     if not buyC or mk < buyC then
       for k, v in pairs(stock2) do stock[k] = v end
       out.buys, out.vendor, out.makes, out.order = out2.buys, out2.vendor, out2.makes, out2.order
+      out.left = out2.left
       local n = math.ceil(qty - 1e-9)
       if not out.makes[id] then out.order[#out.order + 1] = id end
       out.makes[id] = (out.makes[id] or 0) + n
+      if spare > 0 then
+        out.left[id] = (out.left[id] or 0) + spare
+        stock[id] = (stock[id] or 0) + spare       -- the spare ones can cover the next need for this item
+      end
       return mk
     end
   end
@@ -245,7 +254,7 @@ local function Eval(id, qty, stock, out, depth)
 end
 
 function S.MakePlanFor(g, crafts)
-  local stock, out = {}, { buys = {}, vendor = 0, makes = {}, order = {} }
+  local stock, out = {}, { buys = {}, vendor = 0, makes = {}, order = {}, left = {} }
   for _, rg in ipairs(g.reagents or {}) do
     local _, _, id = CP:SlotCost(rg)
     id = id or rg.id
@@ -254,7 +263,9 @@ function S.MakePlanFor(g, crafts)
   -- the real price: everything bought of one item is one walk up its price ladder
   local total = out.vendor
   for id, qty in pairs(out.buys) do total = total + (LadderCost(id, qty) or 0) end
-  return { buys = out.buys, total = total, crafts = crafts, makes = out.makes, order = out.order, g = g }
+  local spare = 0
+  for _, n in pairs(out.left) do spare = spare + n end
+  return { buys = out.buys, total = total, crafts = crafts, makes = out.makes, order = out.order, left = out.left, spare = spare, g = g }
 end
 
 function S.StepsText(plan)

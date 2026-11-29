@@ -21,6 +21,22 @@ local function Stacks(id, qty)
   return ("  |cff888888(%d stack%s of %d%s)|r"):format(full, full == 1 and "" or "s", ss, rest > 0 and (" + " .. rest) or "")
 end
 
+-- the nearest amount (in crafts) that leaves nothing over: a recipe that makes 2 is only needed in even numbers, and so on
+local function CleanCrafts(g, crafts)
+  local S = CP.AHShopping
+  local function spareOf(c)
+    local ok, plan = pcall(S.MakePlanFor, g, c)
+    return ok and type(plan) == "table" and (plan.spare or 0) or nil
+  end
+  for d = 0, 60 do
+    local lower = crafts - d
+    if lower >= 1 and spareOf(lower) == 0 then return lower end
+    if d > 0 and spareOf(crafts + d) == 0 then return crafts + d end
+  end
+  return nil
+end
+P.CleanCrafts = CleanCrafts
+
 local function Render()
   if not (W.out and W.title) then return end
   local g = cur
@@ -74,6 +90,17 @@ local function Render()
   end
   if #per > 0 then L[#L + 1] = ("      |cff888888each one uses %s|r"):format(table.concat(per, ", ")) end
   L[#L + 1] = ""
+  -- anything left over after all the crafting, and the nearest amount that leaves nothing
+  if (plan.spare or 0) > 0 then
+    local parts = {}
+    for id, n in pairs(plan.left or {}) do if n > 0 then parts[#parts + 1] = ("%d %s"):format(n, Name(id)) end end
+    table.sort(parts)
+    local clean = CleanCrafts(g, crafts)
+    L[#L + 1] = ("|cffffd100Left over:|r %s"):format(table.concat(parts, ", "))
+    if clean and clean ~= crafts then
+      L[#L + 1] = ("|cffffd100To use everything up, make %d instead.|r"):format(clean * yield)
+    end
+  end
   local gold = GetMoney and GetMoney() or 0
   local total = math.floor(plan.total or 0)
   local col = total <= gold and "|cff40ff40" or "|cffff6040"
@@ -121,7 +148,20 @@ function P.MaxAffordable(g)
     local c = cost(mid)
     if c and c <= gold then lo = mid else hi = mid - 1 end
   end
-  return math.max(1, lo) * yield
+  -- prefer an amount that leaves no materials over, when one is close
+  local best = math.max(1, lo)
+  if best > 1 then
+    local ok, plan = pcall(S.MakePlanFor, g, best)
+    if ok and type(plan) == "table" and (plan.spare or 0) > 0 then
+      for d = 1, 60 do
+        local c = best - d
+        if c < 1 then break end
+        local ok2, p2 = pcall(S.MakePlanFor, g, c)
+        if ok2 and type(p2) == "table" and (p2.spare or 0) == 0 then best = c break end
+      end
+    end
+  end
+  return best * yield
 end
 
 function P.Open(g, n)

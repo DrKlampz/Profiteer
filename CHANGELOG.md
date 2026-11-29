@@ -3,6 +3,7 @@
 ## 0.12.51
 
 - New: the plan window and "Buy up to" only advise buying while each craft still returns a minimum amount back on what it costs (setting: "Only advise buying while each craft returns at least", 10% by default). The plan starts at the most you can afford and still keep that return, shows the return for the amount you type, and warns when buying more would push the price up until it stops paying
+- Fixed: the plan did not count the extra crafts a recipe needs when it makes more than one at a time (a bar that makes 2 and is needed 5 times is crafted 3 times, not 2.5). It could tell you to buy too few materials. It now counts whole crafts, shows "Left over" when something is spare, and suggests the nearest amount that uses everything up. The amount it starts you on avoids leftovers when a close one exists
 
 ## 0.12.50
 
