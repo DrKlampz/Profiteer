@@ -193,38 +193,53 @@ local function LadderCost(id, qty)
     local c = CP:DirectCost(id)
     return c and c * qty or nil
   end
-  -- the auction house sells whole listings (a stack of 20 can't be bought 12 at a time), so work out which listings
-  -- cover the amount for the least gold, and with the least spare when the gold is the same
-  local list = {}
-  for _, step in ipairs(ladder) do
+  -- the auction house sells whole listings (a stack of 20 can't be bought 12 at a time). Take the cheapest listings
+  -- whole while they fit, then pick the listings that cover what is still missing for the least gold and the least spare.
+  local steps = {}
+  for i, step in ipairs(ladder) do
     local size = math.max(1, step[3] or 1)
-    local n = math.max(1, math.floor(step[2] / size))
-    for _ = 1, math.min(n, 40) do list[#list + 1] = { size = size, price = step[1] } end
+    steps[i] = { price = step[1], size = size, n = math.max(1, math.floor(step[2] / size)) }
+  end
+  local total, left, units, last = 0, qty, 0, 0
+  for _, st in ipairs(steps) do
+    if left <= 0 then break end
+    local k = math.min(st.n, math.floor(math.max(0, left - 60) / st.size))    -- leave the last stretch to the exact search
+    if k > 0 then
+      total = total + k * st.size * st.price
+      units = units + k * st.size
+      left = left - k * st.size
+      st.n = st.n - k
+      last = st.price
+    end
+  end
+  if left <= 0 then return total, units end
+  local list = {}
+  for _, st in ipairs(steps) do
+    for _ = 1, math.min(st.n, 30) do list[#list + 1] = { size = st.size, price = st.price } end
+    if #list >= 120 then break end
   end
   table.sort(list, function(x, y) if x.price ~= y.price then return x.price < y.price end return x.size > y.size end)
-  if #list > 80 then for i = #list, 81, -1 do list[i] = nil end end
   local listed = 0
   for _, l in ipairs(list) do listed = listed + l.size end
-  if listed >= qty and qty <= 400 then
+  if listed >= left and left <= 400 then
     local INF = math.huge
-    local cost, units = { [0] = 0 }, { [0] = 0 }
-    for j = 1, qty do cost[j] = INF units[j] = 0 end
+    local cost, un = { [0] = 0 }, { [0] = 0 }
+    for j = 1, left do cost[j] = INF un[j] = 0 end
     for _, l in ipairs(list) do
       local add = l.size * l.price
-      for j = qty, 1, -1 do
+      for j = left, 1, -1 do
         local from = j - l.size
         if from < 0 then from = 0 end
         local c = cost[from] + add
         if c < INF then
-          local u = units[from] + l.size
-          if c < cost[j] or (c == cost[j] and u < units[j]) then cost[j], units[j] = c, u end
+          local u = un[from] + l.size
+          if c < cost[j] or (c == cost[j] and u < un[j]) then cost[j], un[j] = c, u end
         end
       end
     end
-    if cost[qty] < INF then return cost[qty], units[qty] end
+    if cost[left] < INF then return total + cost[left], units + un[left] end
   end
-  -- too much to work out exactly (or not enough listed): take the cheapest first, then the last price for the rest
-  local total, left, last, units = 0, qty, 0, 0
+  -- not enough listed: take what is there, then the last price for the rest
   for _, l in ipairs(list) do
     if left <= 0 then break end
     total = total + l.size * l.price
