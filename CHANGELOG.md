@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.51
+
+- New: the plan window and "Buy up to" only advise buying while each craft still returns a minimum amount back on what it costs (setting: "Only advise buying while each craft returns at least", 10% by default). The plan starts at the most you can afford and still keep that return, shows the return for the amount you type, and warns when buying more would push the price up until it stops paying
+
 ## 0.12.50
 
 - New: 30 more sounds to pick for the sale alert (chimes, doorbells, marimba and more). The list is longer, so its window scrolls. Your saved choice is unchanged

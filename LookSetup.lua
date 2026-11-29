@@ -15,6 +15,8 @@ local function Options()
             L.Choice("Scanned buyout means", st, "replicateUnit", { { "total", "The whole stack's price" }, { "unit", "Price per item" } }, redo),
             L.Choice("Hide crafts that make less than", st, "minProfit", { { 0, "Show all" }, { 100, "1 silver" }, { 1000, "10 silver" },
                 { 10000, "1 gold" }, { 50000, "5 gold" }, { 100000, "10 gold" } }, redo),
+            L.Choice("Only advise buying while each craft returns at least", st, "minRoi", { { 0, "Any profit" }, { 10, "10% back" }, { 20, "20% back" },
+                { 30, "30% back" }, { 50, "50% back" }, { 100, "Double my money" } }, redo),
             L.Slider("Hide outputs with fewer listed than", st, "minListed", 1, 20, 1, nil, redo),
             L.Slider("Hide crafts that sell fewer than (per day)", st, "minSales", 0, 20, 1, nil, redo),
             L.Koff("Only crafts I have the materials for", st, "craftableOnly", redo),

@@ -79,6 +79,26 @@ local function Render()
   local col = total <= gold and "|cff40ff40" or "|cffff6040"
   L[#L + 1] = ("Cost to buy: %s%s|r   You have: %s"):format(col, H.Money(total), H.Money(gold))
   if total > gold then L[#L + 1] = "|cffff6040That is more than you have. Lower the number.|r" end
+  -- what you get back, and where buying more stops paying
+  local minRoi = (CP.db.settings.minRoi or 0)
+  if g.revenue and total > 0 then
+    local profit = math.floor(crafts * g.revenue - total)
+    local roi = profit / total * 100
+    local okR, dd = pcall(CP.BuyDepth, CP, g, math.huge)
+    local depth = okR and dd and dd.crafts or 0
+    if profit > 0 and roi >= minRoi then
+      L[#L + 1] = ("Return if it all sells at today's price: |cff40ff40%s|r  (|cff40ff40%d%%|r back on what you spend)"):format(H.Money(profit), math.floor(roi + 0.5))
+    else
+      L[#L + 1] = ("Return if it all sells at today's price: |cffff6040%s|r  (|cffff6040%d%%|r)"):format((profit < 0 and "-" or "") .. H.Money(math.abs(profit)), math.floor(roi + 0.5))
+    end
+    if crafts > depth then
+      if depth > 0 then
+        L[#L + 1] = ("|cffff6040Buying this many pushes the price up until the return drops below %d%%. Past %d crafts it stops paying; make %d instead.|r"):format(minRoi, depth, depth * yield)
+      else
+        L[#L + 1] = ("|cffff6040At today's prices this does not return %d%% even for one craft.|r"):format(minRoi)
+      end
+    end
+  end
   W.out:SetText(table.concat(L, "\n"))
 end
 
@@ -87,8 +107,10 @@ function P.MaxAffordable(g)
   local S, gold = CP.AHShopping, GetMoney and GetMoney() or 0
   local yield = g.yield or 1
   local okd, d = pcall(CP.BuyDepth, CP, g)
-  local cap = (okd and d and d.crafts and d.crafts > 0) and d.crafts * 10 or 500
-  cap = math.min(math.max(cap, 200), 5000)
+  -- never advise more than the number of crafts that still return what "Only advise buying while each craft returns at least" asks
+  local profitable = okd and d and d.crafts or 0
+  if profitable < 1 then return yield end
+  local cap = math.min(profitable, 5000)
   local function cost(c)
     local ok, plan = pcall(S.MakePlanFor, g, c)
     return ok and type(plan) == "table" and plan.total or nil

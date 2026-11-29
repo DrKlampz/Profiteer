@@ -231,6 +231,7 @@ end
 function CP:BuyDepth(g, budget, maxCrafts)
   if not g or g.unpriced or not g.revenue then return nil end
   local minProfit = self.db.settings.minProfit or 0
+  local minRoi = self.db.settings.minRoi or 0
   local slots = {}
   local function addSlot(id, count)
     local slot = { id = id, count = count, units = 0, worst = 0, frac = 0, owned = self:HaveAll(id) }
@@ -295,7 +296,9 @@ function CP:BuyDepth(g, budget, maxCrafts)
       res.reason, res.limiter = "supply", short.id
       break
     end
-    if g.revenue - marginal < minProfit or g.revenue - marginal <= 0 then
+    -- stop when the next craft no longer returns enough on what it costs (owned materials cost nothing, so they always pass)
+    local roiShort = marginal > 0 and (g.revenue - marginal) < marginal * minRoi / 100
+    if g.revenue - marginal < minProfit or g.revenue - marginal <= 0 or roiShort then
       for i, sl in ipairs(slots) do sl.units, sl.worst, sl.i, sl.left, sl.frac, sl.owned = before[i][1], before[i][2], before[i][3], before[i][4], before[i][5], before[i][6] end
       res.reason = "price"
       break

@@ -25,6 +25,7 @@ local DEFAULTS = {
   settings = {
     ahCut = 0.05,          -- AH cut on a sale
     minProfit = 0,         -- copper
+    minRoi = 10,           -- percent: "Buy up to" and the plan stop where the next craft returns less than this
     minListed = 3,         -- hide outputs with fewer units listed than this (one listing isn't a market)
     craftableOnly = false,
     learnedOnly = true,     -- true hides recipes no character has learned
