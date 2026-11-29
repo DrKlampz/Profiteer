@@ -3,6 +3,7 @@
 ## 0.12.50
 
 - New: 30 more sounds to pick for the sale alert (chimes, doorbells, marimba and more). The list is longer, so its window scrolls. Your saved choice is unchanged
+- Fixed: "Buy up to" and "Profit if bought" showed ? for most crafts. A full scan that came back with only part of the auction house wiped the saved price lists of everything it missed, and it also made those items look sold, which pushed "Est. sales/day" far too high. A partial scan now leaves the saved listings alone, and when no price list is saved the add-on estimates one from the last price and amount listed
 
 ## 0.12.49
 

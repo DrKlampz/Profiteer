@@ -160,6 +160,7 @@ local function Finish()
   local priced = 0
   -- a read much smaller than the last one is probably partial: keep what we knew about everything it did not mention
   local prevN = CP.db.lastN or 0
+  local partial = prevN > 0 and (st.n or 0) < prevN * 0.5
   if prevN > 0 and (st.n or 0) < prevN * 0.5 then
     for id, e in pairs(CP.db.prices or {}) do prices[id] = e end
     if CP.Issue then CP.Issue("note", "partial scan", ("read %d auctions, last time %d: kept older prices for items it did not list"):format(st.n or 0, prevN)) end
@@ -196,13 +197,17 @@ local function Finish()
   local tracked, recorded = 0, 0
   for id in pairs(st.set) do
     tracked = tracked + 1
-    local a = st.acc[id]
-    local ok, err = pcall(CP.History.Record, id, prices[id], a and a.sigs, now)
-    if ok then recorded = recorded + 1 else CP.RecordError("history", err) end
+    -- a partial read must not touch the saved listings: it would wipe the price ladders ("Buy up to" turns to ?)
+    -- and make everything it did not list look sold (sales per day shoots up)
+    if not partial then
+      local a = st.acc[id]
+      local ok, err = pcall(CP.History.Record, id, prices[id], a and a.sigs, now)
+      if ok then recorded = recorded + 1 else CP.RecordError("history", err) end
+    end
   end
 
   -- the rest of the auction house: keep a few price snapshots per item, so it all has a history
-  if CP.db.settings.scanAll ~= false then
+  if CP.db.settings.scanAll ~= false and not partial then
     local lite = 0
     for id, a in pairs(st.acc) do
       if not st.set[id] and CP.History.RecordLite then

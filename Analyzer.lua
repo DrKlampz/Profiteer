@@ -200,16 +200,26 @@ end
 -- The AH as a price ladder for one item: { {unit price, units}, ... } cheapest first, from the last scan.
 function CP:Ladder(id)
   local l = self.db.listings and self.db.listings[id]
-  if not l or type(l.sigs) ~= "table" then return nil end
   local out = {}
-  for sig, e in pairs(l.sigs) do
+  for sig, e in pairs((l and type(l.sigs) == "table") and l.sigs or {}) do
     local count, total = tostring(sig):match("^(%d+)x(%d+)$")
     count, total = tonumber(count), tonumber(total)
     if count and total and count > 0 and e.c and e.c > 0 then
       out[#out + 1] = { total / count, count * e.c }
     end
   end
-  if #out == 0 then return nil end
+  if #out == 0 then
+    -- no saved listings (for example after a scan that came back partial): estimate the ladder from the price entry,
+    -- the lowest price for an average listing's worth and the reference price for the rest
+    local p = self.db.prices and self.db.prices[id]
+    if p and p.min and (p.qty or 0) > 0 then
+      local first = math.max(1, math.min(p.qty, math.ceil(p.qty / math.max(1, p.n or 1))))
+      out[1] = { p.min, first }
+      if p.qty > first then out[2] = { math.max(p.min, p.ref or p.min), p.qty - first } end
+      return out
+    end
+    return nil
+  end
   table.sort(out, function(a, b) return a[1] < b[1] end)
   return out
 end
