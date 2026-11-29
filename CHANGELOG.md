@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.53
+
+- Changed: when a plan is for an item a craft makes in batches (for example 2 at a time), the amount is rounded up to a whole batch and the plan window says so, including any extra materials made for the same reason
+- Fixed: looting or picking up items no longer makes the whole craft list re-rank; it refreshes when the window or the auction house is opened
+- New: the issue window (/issues) has a "Copy for Discord" button: it puts the issues in a message ready to paste into a Discord DM (add-ons cannot reach Discord themselves). Routine records such as a throttled auction house or a sound that played are filed under Notes, not counted as issues
+
 ## 0.12.52
 
 - Fixed: 0.12.51 priced materials as if the auction house only sold whole listings, which made some plans cost far too much (smelting one bar could show hundreds of gold). Materials are bought by the exact amount, so the plan is back to pricing them unit by unit up the price ladder

@@ -53,7 +53,13 @@ local function Render()
   if not ok or type(plan) ~= "table" then W.out:SetText("Couldn't work out a plan for this one.") P.plan = nil return end
   P.plan = plan
   local L = {}
-  L[#L + 1] = ("You want |cffffffff%d|r %s%s"):format(want, g.name, yield > 1 and ("  |cff888888(%d crafts, each makes %d)|r"):format(crafts, yield) or "")
+  local outCount = crafts * yield
+  if yield > 1 and outCount ~= want then
+    -- crafts come in whole numbers: ask for 5 of something made 2 at a time and 6 are made
+    L[#L + 1] = ("You want |cffffffff%d|r %s  |cffffd100rounded up to %d|r  |cff888888(%d crafts, each makes %d)|r"):format(want, g.name, outCount, crafts, yield)
+  else
+    L[#L + 1] = ("You want |cffffffff%d|r %s%s"):format(want, g.name, yield > 1 and ("  |cff888888(%d crafts, each makes %d)|r"):format(crafts, yield) or "")
+  end
   L[#L + 1] = ""
   -- what this character already holds is used first, so less is bought; what other characters hold is not counted
   local heldLines, otherLines = {}, {}
@@ -102,15 +108,23 @@ local function Render()
     local from = {}
     for _, i in ipairs(mp and mp.inputs or {}) do from[#from + 1] = Name(i.id) end
     n = n + 1
-    L[#L + 1] = ("|cffffd100%d. Make|r |cffffffff%d|r %s  |cff888888from %s|r"):format(n, plan.makes[id], Name(id), table.concat(from, " and "))
-    local need = math.ceil((demand[id] or plan.makes[id]) - 1e-9)
     local made = plan.makes[id]
+    local yl = math.max(1, (mp and mp.yield) or 1)
+    local shown = math.ceil(made / yl - 1e-9) * yl           -- whole crafts: needing 5 of something made 2 at a time makes 6
+    L[#L + 1] = ("|cffffd100%d. Make|r |cffffffff%d|r %s  |cff888888from %s|r"):format(n, shown, Name(id), table.concat(from, " and "))
+    if shown > made then
+      L[#L + 1] = ("      |cffffd100you need %d, but it only comes in %ds, so %d is made:|r |cff888888%d extra|r"):format(made, yl, shown, shown - made)
+    end
+    local need = math.ceil((demand[id] or plan.makes[id]) - 1e-9)
     if need > made then
       L[#L + 1] = ("      |cff888888you need %d %s in all, and you already have %d%s|r"):format(need, Name(id), need - made, "")
     end
   end
   n = n + 1
   L[#L + 1] = ("|cffffd100%d. Make|r |cffffffff%d|r %s"):format(n, crafts, g.name)
+  if yield > 1 and outCount ~= want then
+    L[#L + 1] = ("      |cffffd100that gives %d %s, %d more than the %d you asked for (each craft makes %d)|r"):format(outCount, g.name, outCount - want, want, yield)
+  end
   local per = {}
   for _, rg in ipairs(g.reagents or {}) do
     local _, _, rid = CP:SlotCost(rg)

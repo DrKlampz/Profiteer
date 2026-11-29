@@ -56,11 +56,18 @@ for b = first, first + (NUM_BANKBAGSLOTS or 7) - 1 do bankList[#bankList + 1] = 
 local bankOpen = false
 local pending = false
 
+-- Re-ranking every craft is the expensive part. Looting in a fight changes the bags again and again, so it is only done
+-- while something that shows the ranking is open; otherwise it waits (CP.invStale) until the window or the auction house opens.
+local function RankingOpen()
+  if CP.UI and CP.UI.frame and CP.UI.frame:IsShown() then return true end
+  return AuctionHouseFrame and AuctionHouseFrame:IsShown() and true or false
+end
+
 local function Rescan()
   pending = false
   Store("bags", CountBags(bagList))
   if bankOpen then Store("bank", CountBags(bankList)) end
-  CP:Refresh()
+  if RankingOpen() then CP.invStale = false CP:Refresh() else CP.invStale = true end
 end
 
 local function QueueRescan()
@@ -100,8 +107,11 @@ CP.Register(f, "BAG_UPDATE")
 CP.Register(f, "BANKFRAME_OPENED")
 CP.Register(f, "BANKFRAME_CLOSED")
 CP.Register(f, "MERCHANT_SHOW")
+CP.Register(f, "AUCTION_HOUSE_SHOW")
 f:SetScript("OnEvent", CP.Safe("inventory", function(_, event)
-  if event == "PLAYER_LOGIN" then
+  if event == "AUCTION_HOUSE_SHOW" then
+    if CP.invStale then CP.invStale = false CP.After(0.5, function() CP:Refresh() end) end
+  elseif event == "PLAYER_LOGIN" then
     CP.After(3, Rescan)
   elseif event == "BAG_UPDATE" or event == "BAG_UPDATE_DELAYED" then
     QueueRescan()
