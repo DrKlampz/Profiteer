@@ -176,6 +176,17 @@ function CP:Have(charKey, id)
 end
 
 -- How many of an item all your characters hold (bags + bank), from the last inventory scan of each
+-- what the character you are playing holds (bags and bank), the game's own count where the client has one.
+-- Items on other characters are not here to craft with until they are mailed over, so shopping does not count them.
+function CP:HaveHere(id)
+  local n = 0
+  if GetItemCount then n = GetItemCount(id, true) or 0
+  elseif C_Item and C_Item.GetItemCount then n = C_Item.GetItemCount(id, true) or 0 end
+  local mine = self.charKey and self.db and self.db.inventory and self.db.inventory[self.charKey] and self:Have(self.charKey, id) or 0
+  if mine > n then n = mine end
+  return n
+end
+
 function CP:HaveAll(id)
   local n = 0
   for charKey in pairs(self.db.inventory or {}) do n = n + self:Have(charKey, id) end
@@ -213,7 +224,11 @@ function CP:Ladder(id)
     end
     out = {}
   end
-  for sig, e in pairs((l and type(l.sigs) == "table") and l.sigs or {}) do
+  -- the price entry is newer than the saved listings (a live price check or a partial scan updated it since): those
+  -- listings are out of date, so the ladder is estimated from the price entry, the same prices the Crafts list shows
+  local pe = self.db.prices and self.db.prices[id]
+  local stale = l and pe and (pe.time or 0) > (l.t or 0) + 120
+  for sig, e in pairs((l and not stale and type(l.sigs) == "table") and l.sigs or {}) do
     local count, total = tostring(sig):match("^(%d+)x(%d+)$")
     count, total = tonumber(count), tonumber(total)
     if count and total and count > 0 and e.c and e.c > 0 then
@@ -246,7 +261,7 @@ function CP:BuyDepth(g, budget, maxCrafts)
   local minRoi = self.db.settings.minRoi or 0
   local slots = {}
   local function addSlot(id, count)
-    local slot = { id = id, count = count, units = 0, worst = 0, frac = 0, owned = self:HaveAll(id) }
+    local slot = { id = id, count = count, units = 0, worst = 0, frac = 0, owned = self:HaveHere(id) }
     local c, src = self:DirectCost(id)
     if not c then return false end
     if src == "AH" then

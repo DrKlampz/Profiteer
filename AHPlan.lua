@@ -55,24 +55,33 @@ local function Render()
   local L = {}
   L[#L + 1] = ("You want |cffffffff%d|r %s%s"):format(want, g.name, yield > 1 and ("  |cff888888(%d crafts, each makes %d)|r"):format(crafts, yield) or "")
   L[#L + 1] = ""
-  -- what you already hold is used first, so less is bought: say how much, and on which character
-  local heldLines = {}
+  -- what this character already holds is used first, so less is bought; what other characters hold is not counted
+  local heldLines, otherLines = {}, {}
   for id, qty in pairs(plan.held or {}) do
-    if qty > 0 then
-      local where = {}
-      for key in pairs(CP.db.inventory or {}) do
-        local n = CP:Have(key, id)
-        if n and n > 0 then where[#where + 1] = ("%s %d"):format((tostring(key):match("^(.-)%-") or tostring(key)), n) end
-      end
-      table.sort(where)
-      heldLines[#heldLines + 1] = ("      |cffffffff%d|r %s  |cff888888(%s)|r"):format(qty, Name(id), table.concat(where, ", "))
-    end
+    if qty > 0 then heldLines[#heldLines + 1] = ("      |cffffffff%d|r %s"):format(qty, Name(id)) end
   end
   table.sort(heldLines)
+  local seenO = {}
+  local function NoteOthers(id)
+    if seenO[id] then return end
+    seenO[id] = true
+    local list = S.Others and S.Others(id) or {}
+    if #list > 0 then
+      local parts = {}
+      for _, o in ipairs(list) do parts[#parts + 1] = ("%s %d"):format(o[1], o[2]) end
+      otherLines[#otherLines + 1] = ("      %s  |cff888888(%s)|r"):format(Name(id), table.concat(parts, ", "))
+    end
+  end
+  for id in pairs(plan.buys or {}) do NoteOthers(id) end
+  table.sort(otherLines)
   if #heldLines > 0 then
     L[#L + 1] = "|cffffd100Using what you already hold (so this much less is bought):|r"
     for _, ln in ipairs(heldLines) do L[#L + 1] = ln end
-    L[#L + 1] = "      |cff888888Items on other characters have to be mailed to this one first.|r"
+    L[#L + 1] = ""
+  end
+  if #otherLines > 0 then
+    L[#L + 1] = "|cffffd100Your other characters hold some of what you are buying (not counted; mail it over to buy less):|r"
+    for _, ln in ipairs(otherLines) do L[#L + 1] = ln end
     L[#L + 1] = ""
   end
   local buys = {}

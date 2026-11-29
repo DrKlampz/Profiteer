@@ -1,14 +1,18 @@
 # Changelog
 
+## 0.12.52
+
+- Fixed: 0.12.51 priced materials as if the auction house only sold whole listings, which made some plans cost far too much (smelting one bar could show hundreds of gold). Materials are bought by the exact amount, so the plan is back to pricing them unit by unit up the price ladder
+- Fixed: the plan, the shopping list and "Buy up to" now all count only what the character you are playing holds. Items on your other characters are not here to craft with, so counting them made the plan buy too little (for example fewer copper than tin) and made "Buy up to" too high. The plan now lists "Using what you already hold" and, separately, what your other characters hold that you could mail over to buy less
+- Fixed: when "Live prices" or a partial scan had updated a price after the last full scan, the plan still used the older saved listings and priced the materials higher than the Crafts list. They now use the same prices
+- Fixed: on the shopping list for a craft, the rows and the buy box now show the same amounts as the plan
+
 ## 0.12.51
 
 - New: the plan window and "Buy up to" only advise buying while each craft still returns a minimum amount back on what it costs (setting: "Only advise buying while each craft returns at least", 10% by default). The plan starts at the most you can afford and still keep that return, shows the return for the amount you type, and warns when buying more would push the price up until it stops paying
 - Fixed: the plan did not count the extra crafts a recipe needs when it makes more than one at a time (a bar that makes 2 and is needed 5 times is crafted 3 times, not 2.5). It could tell you to buy too few materials. It now counts whole crafts, shows "Left over" when something is spare, and suggests the nearest amount that uses everything up. The amount it starts you on avoids leftovers when a close one exists
-- Fixed: the plan told you to buy an exact number of a material (12 copper ore) when the auction house only sells whole listings, so buying it left spares behind (a 20 stack leaves 8). It now picks the listings that cover the amount for the least gold with the least spare, and shows what is left over
 - New: "Buy up to" and "Profit if bought" now update by themselves a moment after your gold or your bags change (spend, sell, loot), while the Crafts list is open
 - Fixed: the plan and "Buy up to" priced materials from the last full scan, even after Live prices had seen cheaper listings. "Live prices" now also keeps every listing it saw, and the plan uses those whenever they are newer than the last scan, so its cost matches the Shopping tab
-- Fixed: the plan did not say when it had left something out of the shopping list because you already hold it (for example 5 Copper Bar on another character, so 5 fewer copper than tin is bought). It now lists "Using what you already hold" with how many and on which character, and reminds you that items on another character have to be mailed over first
-- Fixed: on the shopping list for a craft, the line at the top and the rows disagreed (32 powder at the top, 29 "to buy" in the row) because the top counts whole auction listings. The rows and the amount in the buy box now use the same numbers as the plan
 
 ## 0.12.50
 

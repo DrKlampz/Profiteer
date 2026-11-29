@@ -14,23 +14,28 @@ local W = {}
 
 local function Name(id) return CP.ItemName and CP.ItemName(id) or ("item " .. tostring(id)) end
 local function Have(id)
-  -- what this character holds: the game's count where the client has one (it is not always the global function),
-  -- and never less than this character's own saved inventory, which the bag scan keeps current
-  local n = 0
-  if GetItemCount then n = GetItemCount(id, true) or 0
-  elseif C_Item and C_Item.GetItemCount then n = C_Item.GetItemCount(id, true) or 0 end
-  local mine = CP.charKey and CP.db and CP.db.inventory and CP.db.inventory[CP.charKey] and CP:Have(CP.charKey, id) or 0
-  if mine > n then n = mine end
+  -- what this character holds; other characters' items are not counted (they are not here until mailed over)
+  return CP:HaveHere(id)
+end
+
+-- what the other characters hold of an item: { {name, count}, ... }
+local function Others(id)
+  local list = {}
   if CP.db and CP.db.inventory then
     for key in pairs(CP.db.inventory) do
-      if key ~= CP.charKey then n = n + CP:Have(key, id) end
+      if key ~= CP.charKey then
+        local c = CP:Have(key, id)
+        if c and c > 0 then list[#list + 1] = { (tostring(key):match("^(.-)%-") or tostring(key)), c } end
+      end
     end
   end
-  return n
+  table.sort(list, function(x, y) return x[1] < y[1] end)
+  return list
 end
+S.Others = Others
 local function Need(e)
-  -- when the list comes with a plan, the amount to buy is the plan's (it buys whole listings, so it can be a little more
-  -- than the bare need); the other rows are alternatives and show what is still missing
+  -- when the list comes with a plan, the amount to buy is the plan's (what it works out after crafting the cheapest way);
+  -- the other rows are alternatives and show what is still missing
   local plan = S.context and type(S.context.plan) == "table" and S.context.plan
   if plan and plan.buys and not e.hdr and plan.buys[e.id] then return plan.buys[e.id] end
   return math.max(0, (e.want or 1) - Have(e.id))
@@ -199,62 +204,17 @@ local function LadderCost(id, qty)
     local c = CP:DirectCost(id)
     return c and c * qty or nil
   end
-  -- the auction house sells whole listings (a stack of 20 can't be bought 12 at a time). Take the cheapest listings
-  -- whole while they fit, then pick the listings that cover what is still missing for the least gold and the least spare.
-  local steps = {}
-  for i, step in ipairs(ladder) do
-    local size = math.max(1, step[3] or 1)
-    steps[i] = { price = step[1], size = size, n = math.max(1, math.floor(step[2] / size)) }
-  end
-  local total, left, units, last = 0, qty, 0, 0
-  for _, st in ipairs(steps) do
+  -- commodities are bought by the exact amount (the buy button asks for a quantity), so walk up the price ladder unit by unit
+  local total, left, last = 0, qty, 0
+  for _, step in ipairs(ladder) do
     if left <= 0 then break end
-    local k = math.min(st.n, math.floor(math.max(0, left - 60) / st.size))    -- leave the last stretch to the exact search
-    if k > 0 then
-      total = total + k * st.size * st.price
-      units = units + k * st.size
-      left = left - k * st.size
-      st.n = st.n - k
-      last = st.price
-    end
+    local take = math.min(left, step[2])
+    total = total + take * step[1]
+    left = left - take
+    last = step[1]
   end
-  if left <= 0 then return total, units end
-  local list = {}
-  for _, st in ipairs(steps) do
-    for _ = 1, math.min(st.n, 30) do list[#list + 1] = { size = st.size, price = st.price } end
-    if #list >= 120 then break end
-  end
-  table.sort(list, function(x, y) if x.price ~= y.price then return x.price < y.price end return x.size > y.size end)
-  local listed = 0
-  for _, l in ipairs(list) do listed = listed + l.size end
-  if listed >= left and left <= 400 then
-    local INF = math.huge
-    local cost, un = { [0] = 0 }, { [0] = 0 }
-    for j = 1, left do cost[j] = INF un[j] = 0 end
-    for _, l in ipairs(list) do
-      local add = l.size * l.price
-      for j = left, 1, -1 do
-        local from = j - l.size
-        if from < 0 then from = 0 end
-        local c = cost[from] + add
-        if c < INF then
-          local u = un[from] + l.size
-          if c < cost[j] or (c == cost[j] and u < un[j]) then cost[j], un[j] = c, u end
-        end
-      end
-    end
-    if cost[left] < INF then return total + cost[left], units + un[left] end
-  end
-  -- not enough listed: take what is there, then the last price for the rest
-  for _, l in ipairs(list) do
-    if left <= 0 then break end
-    total = total + l.size * l.price
-    units = units + l.size
-    left = left - l.size
-    last = l.price
-  end
-  if left > 0 then total = total + left * last units = units + left end
-  return total, units
+  if left > 0 then total = total + left * last end        -- past what is listed: assume the last price
+  return total, qty
 end
 
 local function CopyTable(t) local o = {} for k, v in pairs(t) do o[k] = v end return o end
