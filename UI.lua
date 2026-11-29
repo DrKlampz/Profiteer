@@ -990,3 +990,25 @@ ahFrame:SetScript("OnEvent", CP.Safe("ah-integration", function(_, event)
     Undock()
   end
 end))
+
+-- "Buy up to" and "Profit if bought" depend on the gold you have right now (and the materials you already hold),
+-- so they are worked out again a moment after either changes while the Crafts list is on screen.
+do
+  local pending = false
+  local f = CreateFrame("Frame")
+  CP.Register(f, "PLAYER_MONEY")
+  CP.Register(f, "BAG_UPDATE_DELAYED")
+  f:SetScript("OnEvent", function()
+    if pending then return end
+    if not (UI.frame and UI.frame:IsShown() and UI.tab == "crafts") then return end
+    pending = true
+    CP.After(0.7, function()
+      pending = false
+      if not (UI.frame and UI.frame:IsShown() and UI.tab == "crafts") then return end
+      for _, g in ipairs(UI.allResults or {}) do g.depth = nil end
+      local k = CP.db.settings.sortKey
+      if k == "depth" or k == "depthprofit" then pcall(CP.Refresh, CP)      -- the order depends on them: sort again
+      else pcall(UI.Update) end
+    end)
+  end)
+end
