@@ -55,6 +55,26 @@ local function Render()
   local L = {}
   L[#L + 1] = ("You want |cffffffff%d|r %s%s"):format(want, g.name, yield > 1 and ("  |cff888888(%d crafts, each makes %d)|r"):format(crafts, yield) or "")
   L[#L + 1] = ""
+  -- what you already hold is used first, so less is bought: say how much, and on which character
+  local heldLines = {}
+  for id, qty in pairs(plan.held or {}) do
+    if qty > 0 then
+      local where = {}
+      for key in pairs(CP.db.inventory or {}) do
+        local n = CP:Have(key, id)
+        if n and n > 0 then where[#where + 1] = ("%s %d"):format((tostring(key):match("^(.-)%-") or tostring(key)), n) end
+      end
+      table.sort(where)
+      heldLines[#heldLines + 1] = ("      |cffffffff%d|r %s  |cff888888(%s)|r"):format(qty, Name(id), table.concat(where, ", "))
+    end
+  end
+  table.sort(heldLines)
+  if #heldLines > 0 then
+    L[#L + 1] = "|cffffd100Using what you already hold (so this much less is bought):|r"
+    for _, ln in ipairs(heldLines) do L[#L + 1] = ln end
+    L[#L + 1] = "      |cff888888Items on other characters have to be mailed to this one first.|r"
+    L[#L + 1] = ""
+  end
   local buys = {}
   for id, qty in pairs(plan.buys) do buys[#buys + 1] = { id = id, qty = qty } end
   table.sort(buys, function(a, b) return a.qty > b.qty end)

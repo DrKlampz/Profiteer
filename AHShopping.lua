@@ -257,6 +257,7 @@ local function Eval(id, qty, stock, out, depth)
   local have = stock[id]
   if have == nil then have = Have(id) end
   local use = math.min(have, qty)
+  if use > 0 and out.held then out.held[id] = (out.held[id] or 0) + use end
   stock[id] = have - use
   qty = qty - use
   if qty <= 1e-9 then return 0 end
@@ -271,7 +272,7 @@ local function Eval(id, qty, stock, out, depth)
   if plan then
     local order2 = {}
     for k, v in ipairs(out.order) do order2[k] = v end
-    local stock2, out2 = CopyTable(stock), { buys = CopyTable(out.buys), vendor = out.vendor, makes = CopyTable(out.makes), order = order2, left = CopyTable(out.left) }
+    local stock2, out2 = CopyTable(stock), { buys = CopyTable(out.buys), vendor = out.vendor, makes = CopyTable(out.makes), order = order2, left = CopyTable(out.left), held = CopyTable(out.held or {}) }
     local mk = 0
     -- crafts come in whole numbers: a recipe that makes 2 and is needed 5 times is made 3 times (6 come out, 1 is left)
     local yld = math.max(1, plan.yield or 1)
@@ -282,6 +283,7 @@ local function Eval(id, qty, stock, out, depth)
       for k, v in pairs(stock2) do stock[k] = v end
       out.buys, out.vendor, out.makes, out.order = out2.buys, out2.vendor, out2.makes, out2.order
       out.left = out2.left
+      out.held = out2.held
       local n = math.ceil(qty - 1e-9)
       if not out.makes[id] then out.order[#out.order + 1] = id end
       out.makes[id] = (out.makes[id] or 0) + n
@@ -308,7 +310,7 @@ end
 S.LadderCost = LadderCost
 
 function S.MakePlanFor(g, crafts)
-  local stock, out = {}, { buys = {}, vendor = 0, makes = {}, order = {}, left = {} }
+  local stock, out = {}, { buys = {}, vendor = 0, makes = {}, order = {}, left = {}, held = {} }
   for _, rg in ipairs(g.reagents or {}) do
     local _, _, id = CP:SlotCost(rg)
     id = id or rg.id
@@ -319,7 +321,7 @@ function S.MakePlanFor(g, crafts)
   for id, qty in pairs(out.buys) do total = total + (LadderCost(id, qty) or 0) end
   local spare = 0
   for _, n in pairs(out.left) do spare = spare + n end
-  return { buys = out.buys, total = total, crafts = crafts, makes = out.makes, order = out.order, left = out.left, spare = spare, g = g }
+  return { buys = out.buys, total = total, crafts = crafts, makes = out.makes, order = out.order, left = out.left, held = out.held, spare = spare, g = g }
 end
 
 function S.StepsText(plan)
