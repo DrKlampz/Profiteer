@@ -9,18 +9,19 @@ local COLS = {
   { key = "name",     label = "Item",        w = 142, align = "LEFT",  sortable = true },
   { key = "prof",     label = "Profession",  w = 78,  align = "LEFT",  sortable = true },
   { key = "crafters", label = "Crafters",    w = 70,  align = "LEFT",  sortable = true },
-  { key = "avgcost",  label = "Cost avg",    w = 85,  align = "RIGHT", sortable = true },
-  { key = "costnow",  label = "Cost now",    w = 120,  align = "RIGHT", sortable = true },
-  { key = "avgsell",  label = "Sells avg",   w = 85,  align = "RIGHT", sortable = true },
-  { key = "sellnow",  label = "Sells now",   w = 120,  align = "RIGHT", sortable = true },
-  { key = "profit",   label = "Profit",      w = 85,  align = "RIGHT", sortable = true },
-  { key = "profitnow", label = "Profit now", w = 85,  align = "RIGHT", sortable = true },
+  { key = "avgcost",  label = "Cost avg",    w = 74,  align = "RIGHT", sortable = true },
+  { key = "costnow",  label = "Cost now",    w = 92,  align = "RIGHT", sortable = true },
+  { key = "avgsell",  label = "Sells avg",   w = 74,  align = "RIGHT", sortable = true },
+  { key = "sellnow",  label = "Sells now",   w = 92,  align = "RIGHT", sortable = true },
+  { key = "profit",   label = "Profit",      w = 76,  align = "RIGHT", sortable = true },
+  { key = "profitnow", label = "Profit now", w = 76,  align = "RIGHT", sortable = true },
   { key = "ratio",    label = "ROI",         w = 50,  align = "RIGHT", sortable = true },
   { key = "listed",   label = "Listed",      w = 45,  align = "RIGHT", sortable = true },
   { key = "perday",   label = "Sold/day",    w = 60,  align = "RIGHT", sortable = true },
   { key = "make",     label = "Can make",    w = 64,  align = "RIGHT", sortable = true },
-  { key = "depth",    label = "Buy up to",   w = 82,  align = "RIGHT", sortable = true },
-  { key = "depthprofit", label = "Profit if bought", w = 105, align = "RIGHT", sortable = true },
+  { key = "depth",    label = "Buy up to",   w = 78,  align = "RIGHT", sortable = true },
+  { key = "depthcost", label = "Initial investment", w = 88, align = "RIGHT", sortable = true },
+  { key = "depthprofit", label = "Profit if bought", w = 88, align = "RIGHT", sortable = true },
 }
 local TOTAL_W = 0
 for _, c in ipairs(COLS) do TOTAL_W = TOTAL_W + c.w + GAP end
@@ -79,7 +80,8 @@ local COLHELP = {
   listed = "Units listed on the auction house (items, not listings).",
   perday = "Estimated items sold per day, from listings that disappear between scans. Counts items, so busy stackable goods read high.",
   make = "How many crafts the characters who know the recipe can make right now from their bags and bank.",
-  depth = "How many crafts are worth making before the materials' prices climb past what the result sells for.",
+  depth = "How many crafts are worth making before the materials' prices climb past what the result sells for. This count includes crafts you can already make from materials you hold: the grey \"(20 held)\" says how many of them that is. Initial investment is only the gold for the rest.",
+  depthcost = "The gold you spend up front to buy the materials for that many crafts (what you do not already hold). Profit if bought is what you earn on top of it.",
   depthprofit = "The total profit if you buy up to that many crafts' worth of materials, make them all and sell at the price used.",
 }
 local rows = {}
@@ -286,7 +288,8 @@ local function DepthText(g)
   local d = g.depth
   if not d then return "|cff888888?|r" end
   if d.crafts == 0 then return "|cffff40400|r" end
-  return ((d.reason == "supply" or d.reason == "gold") and "|cffffa040" or "|cff40ff40") .. d.crafts .. (d.reason == "cap" and "+" or "") .. "|r"
+  local held = (d.free or 0) > 0 and (" |cffa0a0a8(" .. d.free .. " held)|r") or ""
+  return ((d.reason == "supply" or d.reason == "gold") and "|cffffa040" or "|cff40ff40") .. d.crafts .. (d.reason == "cap" and "+" or "") .. "|r" .. held
 end
 
 -- "Profit if bought": what buying up to that many crafts' worth would earn in total
@@ -297,6 +300,15 @@ local function DepthProfitText(g)
   if d.crafts == 0 then return "|cff888888-|r" end
   local color = (d.reason == "supply" or d.reason == "gold") and "|cffffa040" or "|cff40ff40"
   return color .. CP.Money(math.floor(d.profit)) .. "|r"
+end
+
+-- "Initial investment": the gold the materials for "Buy up to" crafts cost to buy
+local function DepthCostText(g)
+  local _ = DepthText(g)
+  local d = g.depth
+  if not d then return "|cff888888?|r" end
+  if d.crafts == 0 then return "|cff888888-|r" end
+  return CP.Money(math.floor(d.cost or 0))
 end
 
 local function CraftersText(g)
@@ -365,6 +377,7 @@ function UI.Update()
       row.cols.perday:SetText("|cff888888?|r")
       row.cols.make:SetText(g.best > 0 and ("|cff40ff40" .. g.best .. "|r") or "|cff888888-|r")
       row.cols.depth:SetText("|cff888888-|r")
+      row.cols.depthcost:SetText("|cff888888-|r")
       row.cols.depthprofit:SetText("|cff888888-|r")
       row:Show()
     elseif g then
@@ -388,6 +401,7 @@ function UI.Update()
       row.cols.perday:SetText(g.perDay and (g.perDay >= 10000 and Compact(g.perDay) or string.format("%.1f", g.perDay)) or "|cff888888?|r")
       row.cols.make:SetText(g.best > 0 and ("|cff40ff40" .. g.best .. "|r") or "|cff888888-|r")
       row.cols.depth:SetText(DepthText(g))
+      row.cols.depthcost:SetText(DepthCostText(g))
       row.cols.depthprofit:SetText(DepthProfitText(g))
       row:Show()
     else
@@ -1007,7 +1021,7 @@ do
       if not (UI.frame and UI.frame:IsShown() and UI.tab == "crafts") then return end
       for _, g in ipairs(UI.allResults or {}) do g.depth = nil end
       local k = CP.db.settings.sortKey
-      if k == "depth" or k == "depthprofit" then pcall(CP.Refresh, CP)      -- the order depends on them: sort again
+      if k == "depth" or k == "depthcost" or k == "depthprofit" then pcall(CP.Refresh, CP)      -- the order depends on them: sort again
       else pcall(UI.Update) end
     end)
   end)

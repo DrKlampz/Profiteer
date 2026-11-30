@@ -41,7 +41,8 @@ CP.Scanner = S
 -- n (listing count), time. Recipe items additionally get history + sales
 -- tracking (see History.lua).
 
-local CHUNK = 600            -- auctions read per frame
+local CHUNK = 600            -- most auctions read in one frame
+local SCAN_BUDGET_MS = 5       -- milliseconds of each frame spent reading auctions
 local WAIT_LIMIT = 240        -- seconds to wait for the server's reply
 local COOLDOWN = 2 * 3600    -- this server refuses repeat full scans for well over 15 min (observed: >86 min, <7.7 h)
 
@@ -433,9 +434,18 @@ local function Tick(elapsed)
   if st.state == "processing" then
     if st.n == 0 then S:Abort("the server returned no auctions."); return end
     st.readT = (st.readT or 0) + elapsed
-    local last = math.min(st.n - 1, st.pi + CHUNK - 1)
-    for i = st.pi, last do ProcessAuction(i) end
-    st.pi = last + 1
+    -- read auctions until this frame's time budget is used (a fixed 600 per frame dropped the frame rate to about 20 on a big
+    -- auction house); the scan takes a little longer, but the game stays smooth while it reads
+    local budget = (CP.db and CP.db.settings and CP.db.settings.scanBudgetMs) or SCAN_BUDGET_MS
+    local t0 = debugprofilestop and debugprofilestop() or nil
+    local i, stop = st.pi, st.n - 1
+    while i <= stop do
+      ProcessAuction(i)
+      i = i + 1
+      if i - st.pi >= CHUNK then break end
+      if t0 and (i - st.pi) % 20 == 0 and debugprofilestop() - t0 > budget then break end
+    end
+    st.pi = i
     Status(("Reading auctions: %d / %d"):format(math.min(st.pi, st.n), st.n))
     if st.pi >= st.n then Finish() end
   end

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.54
+
+- New: "Initial investment" column between "Buy up to" and "Profit if bought"; "Buy up to" now shows how many of the crafts use materials you already hold
+- Changed: narrower window and tighter columns
+- Fixed: scanning the auction house no longer drops your frame rate (processing is time-limited per frame)
+
 ## 0.12.53
 
 - Changed: when a plan is for an item a craft makes in batches (for example 2 at a time), the amount is rounded up to a whole batch and the plan window says so, including any extra materials made for the same reason
