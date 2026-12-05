@@ -146,9 +146,10 @@ local function ShowTooltip(self)
     if st.perDay >= 1000 then GameTooltip:AddLine("Counted in items, not listings: stacks that disappear between scans count as sold, so busy stackable goods (ammo, cloth) read very high.", 0.6, 0.6, 0.6, true) end
   end
   if Spiking(g) then
-    GameTooltip:AddLine(("Today's lowest price (%s) is far above the average (%s): a spike. Profit uses the cautious price, \"Profit now\" assumes the spike holds."):format(CP.Money(math.floor(g.liveSell)), CP.Money(math.floor(g.avgSell))), 1, 0.5, 0.25, true)
+    local cur = CP.db.settings.priceBasis == "current"
+    GameTooltip:AddLine(("Today's lowest price (%s) is far above the average (%s): a spike. "):format(CP.Money(math.floor(g.liveSell)), CP.Money(math.floor(g.avgSell))) .. (cur and "Your price setting is \"Current price\", so Profit counts the spike as real. Switch \"Price used for crafts\" to Safe in options to rank by the cautious price." or "Profit uses the cautious price, \"Profit now\" assumes the spike holds."), 1, 0.5, 0.25, true)
   end
-  GameTooltip:AddDoubleLine("Sell price used (lower of reference and 14-day median)", g.sell and CP.Money(g.sell) or "none", 1, 1, 1, 1, 1, 1)
+  GameTooltip:AddDoubleLine(CP.db.settings.priceBasis == "current" and "Sell price used (today's next-lowest price)" or "Sell price used (lower of reference and 14-day median)", g.sell and CP.Money(g.sell) or "none", 1, 1, 1, 1, 1, 1)
   GameTooltip:AddDoubleLine("Price data", CP.Age(p and p.time), 1, 1, 1, 0.7, 0.7, 0.7)
   GameTooltip:AddLine(" ")
   local d = CP:BuyDepth(g)
