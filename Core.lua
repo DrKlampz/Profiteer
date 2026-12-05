@@ -469,12 +469,20 @@ f:SetScript("OnEvent", CP.Safe("init", function(_, event, arg1, arg2)
     end
   elseif event == "ITEM_DATA_LOAD_RESULT" then
     if CP.db and arg1 and arg2 ~= false then
-      local real = CP.RealItemName(arg1)
+      -- every add-on's item requests land here, so this runs constantly; do the recipe walk once per item
+      -- and only re-rank every craft while something that shows the ranking is open (it redraws when opened)
+      CP.namesApplied = CP.namesApplied or {}
+      local real = not CP.namesApplied[arg1] and CP.RealItemName(arg1)
       if real then
+        CP.namesApplied[arg1] = true
         CP.ApplyItemName(arg1, real)
         if not CP.nameRefreshQueued then
           CP.nameRefreshQueued = true
-          CP.After(1, function() CP.nameRefreshQueued = false; CP:Refresh() end)
+          CP.After(3, function()
+            CP.nameRefreshQueued = false
+            local open = (CP.UI and CP.UI.frame and CP.UI.frame:IsShown()) or (AuctionHouseFrame and AuctionHouseFrame:IsShown())
+            if open then CP:Refresh() else CP.invStale = true end
+          end)
         end
       end
     end

@@ -219,6 +219,9 @@ end
 
 local function CopyTable(t) local o = {} for k, v in pairs(t) do o[k] = v end return o end
 
+-- how many tries the "buy some, make some" search may spend in one plan (it nests, so it is capped)
+local splitBudget = 0
+
 local function Eval(id, qty, stock, out, depth)
   local have = stock[id]
   if have == nil then have = Have(id) end
@@ -234,36 +237,85 @@ local function Eval(id, qty, stock, out, depth)
     if not (ahC and ahC < vendor * qty) then out.vendor = out.vendor + vendor * qty return vendor * qty end
   end
   local plan = depth < 4 and CP:MakePlan(id)
-  local buyC, units = LadderCost(id, math.ceil(qty - 1e-9))
+  local need = math.ceil(qty - 1e-9)
+  local buyC, units = LadderCost(id, need)
+  local mixedBuy = 0                      -- how many of the item are bought (the rest are made) when the cheapest mix is chosen
   if plan then
-    local order2 = {}
-    for k, v in ipairs(out.order) do order2[k] = v end
-    local stock2, out2 = CopyTable(stock), { buys = CopyTable(out.buys), vendor = out.vendor, makes = CopyTable(out.makes), order = order2, left = CopyTable(out.left), held = CopyTable(out.held or {}) }
-    local mk = 0
-    -- crafts come in whole numbers: a recipe that makes 2 and is needed 5 times is made 3 times (6 come out, 1 is left)
     local yld = math.max(1, plan.yield or 1)
-    local nCrafts = math.ceil(qty / yld - 1e-9)
-    local spare = nCrafts * yld - math.ceil(qty - 1e-9)
-    for _, i in ipairs(plan.inputs) do mk = mk + Eval(i.id, i.count * nCrafts, stock2, out2, depth + 1) end
-    if not buyC or mk < buyC then
+    -- make m of the item from its materials, on copies of the state. Crafts come in whole numbers: a recipe that makes 2
+    -- and is needed 5 times is made 3 times (6 come out, 1 is left).
+    local function Attempt(m)
+      local order2 = {}
+      for k, v in ipairs(out.order) do order2[k] = v end
+      local stock2 = CopyTable(stock)
+      local out2 = { buys = CopyTable(out.buys), vendor = out.vendor, makes = CopyTable(out.makes), order = order2, left = CopyTable(out.left), held = CopyTable(out.held or {}) }
+      local nCrafts = math.ceil(m / yld - 1e-9)
+      local mk = 0
+      for _, i in ipairs(plan.inputs) do mk = mk + Eval(i.id, i.count * nCrafts, stock2, out2, depth + 1) end
+      return mk, stock2, out2, nCrafts * yld - m
+    end
+    local mkAll, stockAll, outAll, spareAll = Attempt(need)
+    local bestK, bestCost = 0, mkAll                  -- k = how many are bought; need - k are made
+    if buyC and buyC < bestCost then bestK, bestCost = need, buyC end
+    -- Buying part and making part: when the auction prices differ, buying some of the item and making the rest from its
+    -- materials can cost less than either way alone (the ladders rise as you buy more of anything).
+    if buyC and need >= 2 and splitBudget > 0 then
+      local tried, cands = {}, {}
+      local function Try(k)
+        k = math.max(0, math.min(need, math.floor(k + 0.5)))
+        if tried[k] or splitBudget <= 0 then return end
+        tried[k] = true
+        local c
+        if k == 0 then c = mkAll
+        elseif k == need then c = buyC
+        else
+          splitBudget = splitBudget - 1
+          local mk = Attempt(need - k)
+          c = (LadderCost(id, k) or 0) + mk
+        end
+        if c < bestCost - 1e-6 then bestK, bestCost = k, c end
+        return c
+      end
+      local ladder = CP:Ladder(id)
+      if ladder then
+        local cum = 0
+        for _, step in ipairs(ladder) do cum = cum + step[2] if cum >= need then break end cands[#cands + 1] = cum end
+      end
+      for i = 1, 11 do cands[#cands + 1] = need * i / 12 end
+      table.sort(cands)
+      for _, k in ipairs(cands) do Try(k) end
+      -- narrow in around the best one
+      local step = math.max(1, need / 12)
+      for _ = 1, 8 do
+        step = math.max(1, step / 2)
+        Try(bestK - step) Try(bestK + step)
+        if step <= 1 then break end
+      end
+    end
+    if bestK < need then
+      -- make need - bestK of it (all of it when bestK is 0), buy bestK
+      local m = need - bestK
+      local mk, stock2, out2, spare = mkAll, stockAll, outAll, spareAll
+      if m ~= need then mk, stock2, out2, spare = Attempt(m) end
       for k, v in pairs(stock2) do stock[k] = v end
       out.buys, out.vendor, out.makes, out.order = out2.buys, out2.vendor, out2.makes, out2.order
       out.left = out2.left
       out.held = out2.held
-      local n = math.ceil(qty - 1e-9)
       if not out.makes[id] then out.order[#out.order + 1] = id end
-      out.makes[id] = (out.makes[id] or 0) + n
+      out.makes[id] = (out.makes[id] or 0) + m
       if spare > 0 then
         out.left[id] = (out.left[id] or 0) + spare
         stock[id] = (stock[id] or 0) + spare       -- the spare ones can cover the next need for this item
       end
-      return mk
+      if bestK == 0 then return mk end
+      out.buys[id] = (out.buys[id] or 0) + bestK
+      return mk + (LadderCost(id, bestK) or 0)
     end
   end
   if buyC then
-    local bought = math.max(units or 0, math.ceil(qty - 1e-9))
+    local bought = math.max(units or 0, need)
     out.buys[id] = (out.buys[id] or 0) + bought
-    local extra = bought - math.ceil(qty - 1e-9)
+    local extra = bought - need
     if extra > 0 then                               -- a whole listing was bought: the rest is left over
       out.left[id] = (out.left[id] or 0) + extra
       stock[id] = (stock[id] or 0) + extra
@@ -276,6 +328,7 @@ end
 S.LadderCost = LadderCost
 
 function S.MakePlanFor(g, crafts)
+  splitBudget = 300
   local stock, out = {}, { buys = {}, vendor = 0, makes = {}, order = {}, left = {}, held = {} }
   for _, rg in ipairs(g.reagents or {}) do
     local _, _, id = CP:SlotCost(rg)

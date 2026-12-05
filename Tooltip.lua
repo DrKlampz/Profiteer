@@ -13,7 +13,8 @@ local function AddInfo(tip, id)
 
   if p then
     if p.min then
-      local listed = (p.n and p.n > 0) and (" |cff888888(" .. p.n .. " listed)|r") or ""
+      -- n counts auctions (stacks); qty counts the items in them. The Crafts window's Listed column is items.
+      local listed = (p.n and p.n > 0) and (" |cff888888(" .. p.n .. (p.n == 1 and " listing" or " listings") .. ((p.qty and p.qty > p.n) and (", " .. p.qty .. " items") or "") .. ")|r") or ""
       tip:AddDoubleLine("AH lowest", CP.Money(p.min) .. listed, 1, 1, 1, 1, 1, 1)
     else
       tip:AddDoubleLine("AH lowest", "|cff888888none listed|r", 1, 1, 1, 1, 1, 1)
@@ -81,6 +82,10 @@ end
 -- must tolerate values the client declines to reveal.
 local function Safe(tip, id)
   if issecretvalue and issecretvalue(id) then return end
+  -- hidden scanning tooltips (other add-ons read item text through them, many times a second) never get shown to
+  -- anyone, so skip them: only the visible item tooltips get the Profiteer lines
+  local nm = tip and tip.GetName and tip:GetName()
+  if tip ~= GameTooltip and not (nm and (nm:find("^ItemRef") or nm:find("^Shopping") or nm:find("^Embedded"))) then return end
   local ok, err = pcall(AddInfo, tip, id)
   if not ok then CP.RecordError("tooltip", err) end
   local okO, errO = pcall(AddOwned, tip, id)
