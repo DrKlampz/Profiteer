@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.12.55
 
 - Shopping plan: when the auction prices differ, it can now buy some of a material and make the rest from its parts (for example some Coarse Blasting Powder bought and the rest made from Coarse Stone) when that costs less than either way alone
 - Item tooltip: "AH lowest" now says how many listings and how many items, matching the Listed column in the Crafts window
+- Fixed: the Crafts tooltip said Profit used the cautious price even when "Price used for crafts" was set to Current price. It now says when a price spike is being counted and where to change it
 - Less lag: item data loading no longer re-ranks every craft while the window is closed, and the tooltip no longer runs for hidden scan tooltips
 
 ## 0.12.54
