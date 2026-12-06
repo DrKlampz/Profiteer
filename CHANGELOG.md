@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.56
+
+- New: 24 more corner pieces to choose from under Options and looks > Artwork > Corner pieces: Chinese fret, cloud and wave, Celtic knots, scrollwork, flourishes and geometric styles
+
 ## 0.12.55
 
 - Shopping plan: when the auction prices differ, it can now buy some of a material and make the rest from its parts (for example some Coarse Blasting Powder bought and the rest made from Coarse Stone) when that costs less than either way alone
