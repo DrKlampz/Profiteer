@@ -31,6 +31,7 @@ Leveling.lua
 AllCrafts.lua
 AHShopping.lua
 AHPlan.lua
+Tracker.lua
 AHLists.lua
 AHSelling.lua
 AHCancel.lua

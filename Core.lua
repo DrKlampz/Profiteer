@@ -7,6 +7,7 @@ CP.version = "0.6.3"
 -- Saved variables (account-wide, so every alt sees the same data)
 ------------------------------------------------------------------------
 local DEFAULTS = {
+  tracker = {},    -- { goals = { {id,name,yield,reagents,want} } }: the Plan tracker window
   recipes = {},    -- [charKey][profession] = { recipe, ... }
   prices = {},     -- [itemID] = { min, ref, qty, n, time }
   vendor = {},     -- [itemID] = copper price per unit (seen at a vendor)
@@ -242,7 +243,7 @@ end
 -- Settings, the look, item names and vendor prices stay shared. CP.db is a thin view onto the right set,
 -- so the rest of the add-on keeps reading CP.db.prices, CP.db.chars and so on unchanged.
 local REALM_KEYS = {
-  recipes = true, unlearned = true, prices = true, inventory = true, chars = true, history = true,
+  tracker = true, recipes = true, unlearned = true, prices = true, inventory = true, chars = true, history = true,
   ledger = true, ledgerChars = true, ledgerItems = true, ledgerDC = true, worth = true,
   myAuctions = true, mailGold = true, rnames = true, listings = true, liveLadder = true, lastScan = true, lastReplicate = true, lastScanAH = true,
 }
@@ -618,6 +619,7 @@ local function PrintHelp()
   CP:Print("  /pf minimap          show / hide the minimap button")
   CP:Print("  /pf minimap radius <n>  push the button further out (now " .. (s.minimapOffset or 12) .. ")   /pf minimap reset")
   CP:Print("  /pf shop [tracked]   send the materials for the top 10 (or your tracked) crafts to the AH search")
+  CP:Print("  /pf tracker          open the plan tracker (what you still need across all characters)")
   CP:Print("  /pf track <craft>    pin / unpin a craft at the top of the list (or right-click its row)")
   CP:Print("  /pf ledger [today|week|month|all]  open the Ledger tab (gold in and out)   /pf ledger text  copyable version   /pf ledger log  last recorded changes   /pf ledger reset")
   CP:Print("  /pf missing          list the crafts left out for lack of prices, and why")
@@ -639,6 +641,8 @@ SlashCmdList["PROFITEER"] = function(msg)
 
   if cmd == "" then
     CP.UI.Toggle()
+  elseif cmd == "tracker" then
+    CP.Tracker.Toggle()
   elseif cmd == "level" then
     CP.Leveling.Toggle()
   elseif cmd == "scan" then

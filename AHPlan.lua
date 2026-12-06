@@ -248,6 +248,14 @@ function P.Build(parent, w, h)
     S.SetList(entries, "Buying for " .. want .. " " .. cur.name, { g = cur, crafts = plan.crafts, plan = plan })
     if CP.AHTab and CP.AHTab.IsReady and CP.AHTab.IsReady() and CP.AH.IsOpen() then CP.AHTab.Go("shopping") else CP.UI.SetTab("shopping") end
   end)
+  local trk = H.Button(pane, "Track this", 100, 24) trk:SetPoint("LEFT", shop, "RIGHT", 8, 0)
+  trk:SetScript("OnClick", function()
+    if not (cur and CP.Tracker) then return end
+    CP.Tracker.Add(cur, want)
+    CP.Tracker.Open()
+  end)
+  local pop = H.Button(pane, "Pop out", 70, 24) pop:SetPoint("LEFT", trk, "RIGHT", 6, 0)
+  pop:SetScript("OnClick", function() if CP.Tracker then CP.Tracker.Open() end end)
   W.out = H.Text(pane, "GameFontHighlight") W.out:SetPoint("TOPLEFT", 4, -70) W.out:SetWidth(w - 30) W.out:SetJustifyH("LEFT") W.out:SetJustifyV("TOP")
   Render()
   return pane
