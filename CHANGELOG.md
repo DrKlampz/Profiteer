@@ -2,6 +2,7 @@
 
 ## 0.12.56
 
+- Fixed: typing a color code in the color picker's box and pressing Apply gave an error on this client; it now sets the color
 - New: Plan tracker. On the Plan tab press "Track this" (or "Pop out") to open a small window that follows what you still need for the crafts you are working toward, across all your characters: what to make along the way, who can craft it, the materials, what each character holds and what is still short. It updates when your bags change and when you switch character. Also Shift+right-click the minimap button, or /pf tracker
 - New: 24 more corner pieces to choose from under Options and looks > Artwork > Corner pieces: Chinese fret, cloud and wave, Celtic knots, scrollwork, flourishes and geometric styles
 
