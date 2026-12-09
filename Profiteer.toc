@@ -13,6 +13,7 @@ IssueLog.lua
 Core.lua
 Roster.lua
 Look.lua
+Changelog.lua
 LookSetup.lua
 History.lua
 Recipes.lua
