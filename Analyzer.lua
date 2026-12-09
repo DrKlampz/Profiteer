@@ -26,11 +26,22 @@ end
 
 -- Cost of making one of an item from its materials (bar from ore, bolt from cloth ...),
 -- each material costed the cheapest way. nil if any material has no price.
+-- Costs are remembered for a few seconds: working out every craft used to repeat the same
+-- reagent chains thousands of times and could run past the game's script time limit.
+local costCache, costCacheAt = {}, 0
+local function CachedCost(id)
+  local now = GetTime and GetTime() or 0
+  if now - costCacheAt > 3 then costCache, costCacheAt = {}, now end
+  return costCache[id]
+end
+
 function CP:MakeCost(id, depth, seen)
   depth, seen = depth or 0, seen or {}
   if depth >= 4 or seen[id] then return nil end
+  local hit = CachedCost(id)
+  if hit ~= nil then return hit or nil end
   local plan = self:MakePlan(id)
-  if not plan then return nil end
+  if not plan then costCache[id] = false return nil end
   seen[id] = true
   local total = 0
   for _, i in ipairs(plan.inputs) do
@@ -43,7 +54,8 @@ function CP:MakeCost(id, depth, seen)
     total = total + c * i.count
   end
   seen[id] = nil
-  return total / plan.yield
+  costCache[id] = total / plan.yield
+  return costCache[id]
 end
 
 -- Reagent cost: the cheaper of buying it and making it from its materials.
