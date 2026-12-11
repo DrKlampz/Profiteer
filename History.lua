@@ -13,8 +13,8 @@ CP.History = H
 -- be told apart from sales, so treat the rate as a rough (slightly high)
 -- estimate that improves with more scans.
 
-local MAX_ENTRIES = 14
-local KEEP = 14 * 86400      -- drop snapshots older than this
+local MAX_ENTRIES = 6
+local KEEP = 10 * 86400      -- drop snapshots older than this
 local MIN_GAP = 600          -- ignore re-scans within 10 minutes of the last one
 local MAX_DT = 86400         -- only compare scans at most a day apart
 local WINDOW = 14 * 86400    -- stats look at the last two weeks

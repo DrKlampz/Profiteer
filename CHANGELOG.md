@@ -2,6 +2,7 @@
 
 ## 0.12.57
 
+- Smaller saved price history (6 snapshots per item, 10 days) so the game keeps far less in memory and the Auction House stops freezing every few seconds.
 - The saved price history had grown past 35 MB (that is what stalled the game on load, save and in the auction house). History is now kept for 14 days with fewer snapshots per item, and older data is trimmed once at login.
 - Opening the auction house no longer starts a full scan by itself (it made the game stutter). Scan when you want with the Scan button; the old behaviour is a tick box in the setup.
 - Changed: the rolling price refresh (one auction house search every few seconds while the Crafts tab is open) is now off unless you turn it on; it was using up searches while you just sat in the Crafts tab
