@@ -13,8 +13,8 @@ CP.History = H
 -- be told apart from sales, so treat the rate as a rough (slightly high)
 -- estimate that improves with more scans.
 
-local MAX_ENTRIES = 30
-local KEEP = 30 * 86400      -- drop snapshots older than this
+local MAX_ENTRIES = 14
+local KEEP = 14 * 86400      -- drop snapshots older than this
 local MIN_GAP = 600          -- ignore re-scans within 10 minutes of the last one
 local MAX_DT = 86400         -- only compare scans at most a day apart
 local WINDOW = 14 * 86400    -- stats look at the last two weeks
@@ -69,7 +69,7 @@ end
 
 -- Lightweight history for items no recipe uses (a scan of the whole auction house): just price
 -- snapshots, a few per item, so the saved file stays a sensible size. No sales estimate.
-local LITE_MAX = 7
+local LITE_MAX = 3
 local LITE_GAP = 6 * 3600
 function H.RecordLite(id, entry, now)
   local db = CP.db
@@ -111,3 +111,35 @@ function H.Stats(id)
   if dt >= 6 * 3600 then stats.perDay = sold / dt * 86400 end
   return stats
 end
+
+-- one-time trim of what older versions saved (the saved file had grown past 35 MB, which made the game stall while loading and saving):
+-- cut every item's history to the new limits, a slice per frame so nothing hitches
+local PRUNE_STEP = 400
+local function PruneAll()
+  local db = CP.db
+  if not (db and db.history) then return end
+  local now = time()
+  local ids = {}
+  for id in pairs(db.history) do ids[#ids + 1] = id end
+  local i = 1
+  local f = CreateFrame("Frame")
+  f:SetScript("OnUpdate", function(self)
+    local stop = math.min(#ids, i + PRUNE_STEP - 1)
+    for k = i, stop do
+      local id = ids[k]
+      local list = db.history[id]
+      if type(list) == "table" then
+        local cap = (db.listings and db.listings[id]) and MAX_ENTRIES or LITE_MAX
+        while #list > cap or (#list > 1 and now - list[1].t > KEEP) do table.remove(list, 1) end
+        if #list == 0 then db.history[id] = nil end
+      end
+    end
+    i = stop + 1
+    if i > #ids then self:SetScript("OnUpdate", nil) self:Hide() end
+  end)
+end
+local pf = CreateFrame("Frame")
+pf:RegisterEvent("PLAYER_LOGIN")
+pf:SetScript("OnEvent", function()
+  if CP.After then CP.After(20, function() pcall(PruneAll) end) end
+end)
