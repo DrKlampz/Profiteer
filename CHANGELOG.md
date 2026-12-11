@@ -2,6 +2,7 @@
 
 ## 0.12.57
 
+- Changed: the rolling price refresh (one auction house search every few seconds while the Crafts tab is open) is now off unless you turn it on; it was using up searches while you just sat in the Crafts tab
 - New: one welcome window and one What's new window for all of the add-ons (type /myaddons or /whatsnew to open them again), and a one-window health overview in the issue log
 - New: every window now wears your faction's look out of the box (red for Horde, blue for Alliance, with the faction crest) with the plain X close button, and window looks are synced between windows by default
 - New: much more artwork to pick from under Options and looks > Artwork: crests, dividers, banners and edge borders in fret, cloud, Celtic, scroll, flourish, geometric and circuit-board styles

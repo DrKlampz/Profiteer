@@ -241,7 +241,7 @@ end))
 -- seconds. It stays out of the way: it pauses while a scan or a Live prices run is going and for a few seconds
 -- after you search yourself, and it never asks faster than the game allows.
 ------------------------------------------------------------------------
-local ROLL_EVERY = 3          -- seconds between checks
+local ROLL_EVERY = 8          -- seconds between checks
 local ROLL_MIN_AGE = 120      -- do not re-check an item more often than this
 local ROLL_TIMEOUT = 6
 local ROLL_MAX_ITEMS = 120
@@ -280,7 +280,7 @@ local function PickOldest()
 end
 
 local function RollOn()
-  return CP.db and CP.db.settings and CP.db.settings.rolling ~= false
+  return CP.db and CP.db.settings and CP.db.settings.rollOpt == true
 end
 
 local function Busy()
