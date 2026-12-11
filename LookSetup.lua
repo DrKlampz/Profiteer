@@ -26,7 +26,7 @@ local function Options()
             L.Kon("Limit \"Buy up to\" to the gold I have on this character", st, "limitByGold", function() if CP.UI and CP.UI.Rebuild then CP.UI.Rebuild() end end),
         } },
         { id = "ah", title = "Auction house", open = true, rows = {
-            L.Kon("Scan automatically when the auction house opens (if data is stale)", st, "autoScan"),
+            L.Kon("Scan automatically when the auction house opens (if data is stale; can make the game stutter)", st, "autoScanOpt"),
             L.Kon("Run Live prices by itself once when I open the Crafts tab (starred crafts first)", st, "autoLive"),
             L.Kon("Keep prices fresh while the auction house is open (re-checks the crafts shown, their materials and your shopping lists, oldest first)", st, "rollOpt", function() if CP.Live and CP.Live.RollStart then CP.Live.RollStart() end end),
             L.Choice("Open the auction house on", st, "ahStartTab", { { "game", "Auction House (the game's own search)" }, { "shopping", "Shopping" },

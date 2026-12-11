@@ -48,7 +48,7 @@ local DEFAULTS = {
     deAdvice = true,       -- say on the tooltip whether to disenchant or sell on the auction house
     openTips = true,       -- what clams, crates, lockboxes and scrolls gave you before, on their tooltips
     recipeTips = true,     -- recipe item tooltips list which characters know the recipe
-    autoScan = true,       -- scan when the AH opens (if data is older than 15 min)
+    autoScanOpt = false,   -- scan when the AH opens (if data is older than 15 min); off by default, it made the game stutter
     autoLive = true,       -- run Live prices once when the Crafts tab is first shown after the AH opens
     rollOpt = false,       -- opt-in: while the AH is open, keep re-checking the prices that matter, oldest first (uses up auction house searches)
     scanAll = true,         -- keep price history for every item in the auction house, not just recipe items
@@ -611,7 +611,7 @@ local function PrintHelp()
   CP:Print("  /pf minsales <n>     hide crafts estimated to sell fewer than n per day")
   CP:Print("  /pf basis safe|current  price basis for sales (now " .. s.priceBasis .. ")")
   CP:Print("  /pf rolling on|off   keep re-checking prices while the AH is open (now " .. ((s.rollOpt == true) and "on" or "off") .. ")")
-  CP:Print("  /pf autoscan on|off  scan automatically when the AH opens (now " .. (s.autoScan and "on" or "off") .. ")")
+  CP:Print("  /pf autoscan on|off  scan automatically when the AH opens (now " .. (s.autoScanOpt and "on" or "off") .. ")")
   CP:Print("  /pf unit total|unit  is a scanned buyout the whole stack's price (normal) or per unit? (now " .. s.replicateUnit .. ")")
   CP:Print("  /pf tooltip          toggle AH info on item tooltips")
   CP:Print("  /pf ahopen on|off    open the Profiteer panel automatically with the AH (now " .. (s.ahAutoOpen and "on" or "off") .. ")")
@@ -730,7 +730,7 @@ SlashCmdList["PROFITEER"] = function(msg)
     if arg == "on" or arg == "off" then s.rollOpt = (arg == "on"); CP:Print("Rolling price refresh " .. arg); if s.rollOpt and CP.Live then CP.Live.RollStart() end
     else CP:Print("usage: /pf rolling on|off (now " .. ((s.rollOpt == true) and "on" or "off") .. "; refreshed so far this session: " .. ((CP.Live and CP.Live.roll and CP.Live.roll.count) or 0) .. ")") end
   elseif cmd == "autoscan" then
-    if arg == "on" or arg == "off" then s.autoScan = (arg == "on"); CP:Print("Auto-scan " .. arg)
+    if arg == "on" or arg == "off" then s.autoScanOpt = (arg == "on"); CP:Print("Auto-scan " .. arg)
     else CP:Print("usage: /pf autoscan on|off") end
   elseif cmd == "unit" then
     if arg == "unit" or arg == "total" then s.replicateUnit = arg; CP:Print("Scanned buyout treated as " .. (arg == "unit" and "per unit" or "the stack's total") .. ". Rescan to apply.")

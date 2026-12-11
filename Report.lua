@@ -50,7 +50,7 @@ function R.Lines()
   add(("Saved-data loads: %d (created %s). Stuck at 1 after relogging = SavedVariables not restored."):format(
     CP.db.sessions or 0, date and date("%Y-%m-%d %H:%M", CP.db.created or 0) or "?"))
   add(("Settings: cut %s%%, basis %s, unit=%s, autoscan=%s, tooltips=%s"):format(
-    s.ahCut * 100, s.priceBasis, s.replicateUnit, tostring(s.autoScan), tostring(s.tooltips)))
+    s.ahCut * 100, s.priceBasis, s.replicateUnit, tostring(s.autoScanOpt), tostring(s.tooltips)))
 
   for charKey, profs in pairs(CP.db.recipes) do
     for prof, list in pairs(profs) do add(("Recipes: %s / %s = %d"):format(CP.ShortName(charKey), prof, #list)) end

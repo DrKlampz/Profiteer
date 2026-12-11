@@ -357,7 +357,7 @@ frame:SetScript("OnEvent", CP.Safe("scanner", function(_, event, ...)
   if event == "AUCTION_HOUSE_SHOW" then
     ahOpen = true
     -- fully automatic: refresh prices whenever the AH opens and data is stale
-    if CP.db and CP.db.settings.autoScan and S.WaitLeft() <= 0 then
+    if CP.db and CP.db.settings.autoScanOpt == true and S.WaitLeft() <= 0 then
       CP.After(1.5, function() if AHOpen() then S:Start() end end)
     end
   elseif event == "AUCTION_HOUSE_CLOSED" then
