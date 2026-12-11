@@ -116,26 +116,32 @@ end
 -- cut every item's history to the new limits, a slice per frame so nothing hitches
 local PRUNE_STEP = 400
 local function PruneAll()
-  local db = CP.db
-  if not (db and db.history) then return end
+  local sets = {}
+  local raw = _G.ProfiteerDB
+  if raw and type(raw.sets) == "table" then for _, set in pairs(raw.sets) do sets[#sets + 1] = set end end
+  if #sets == 0 and CP.db then sets[1] = CP.db end
   local now = time()
-  local ids = {}
-  for id in pairs(db.history) do ids[#ids + 1] = id end
+  local jobs = {}
+  for _, set in ipairs(sets) do
+    if type(set.history) == "table" then
+      for id in pairs(set.history) do jobs[#jobs + 1] = { set, id } end
+    end
+  end
   local i = 1
   local f = CreateFrame("Frame")
   f:SetScript("OnUpdate", function(self)
-    local stop = math.min(#ids, i + PRUNE_STEP - 1)
+    local stop = math.min(#jobs, i + PRUNE_STEP - 1)
     for k = i, stop do
-      local id = ids[k]
-      local list = db.history[id]
+      local set, id = jobs[k][1], jobs[k][2]
+      local list = set.history[id]
       if type(list) == "table" then
-        local cap = (db.listings and db.listings[id]) and MAX_ENTRIES or LITE_MAX
-        while #list > cap or (#list > 1 and now - list[1].t > KEEP) do table.remove(list, 1) end
-        if #list == 0 then db.history[id] = nil end
+        local cap = (set.listings and set.listings[id]) and MAX_ENTRIES or LITE_MAX
+        while #list > cap or (#list > 1 and list[1].t and now - list[1].t > KEEP) do table.remove(list, 1) end
+        if #list == 0 then set.history[id] = nil end
       end
     end
     i = stop + 1
-    if i > #ids then self:SetScript("OnUpdate", nil) self:Hide() end
+    if i > #jobs then self:SetScript("OnUpdate", nil) self:Hide() end
   end)
 end
 local pf = CreateFrame("Frame")
