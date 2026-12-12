@@ -56,6 +56,8 @@ local function Src(id)
   return c, src
 end
 
+function T.Has(id) return Index()[id] ~= nil end
+
 function T.Tip(tip, id)
   local d = CP.db
   if not d or d.settings.tooltips == false or d.settings.craftTips == false or not id then return end

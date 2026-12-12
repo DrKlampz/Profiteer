@@ -86,6 +86,14 @@ local function Safe(tip, id)
   -- anyone, so skip them: only the visible item tooltips get the Profiteer lines
   local nm = tip and tip.GetName and tip:GetName()
   if tip ~= GameTooltip and not (nm and (nm:find("^ItemRef") or nm:find("^Shopping") or nm:find("^Embedded"))) then return end
+  -- "Hold Shift for details": without Shift, one dim hint line replaces everything below
+  local st = CP.db and CP.db.settings
+  if st and st.shiftTips ~= false and not IsShiftKeyDown() then
+    local has = CP.db.prices[id] or (CP.db.vendor and CP.db.vendor[id]) or (CP.db.lastSeen and CP.db.lastSeen[id])
+      or (CP.CraftTip and CP.CraftTip.Has and CP.CraftTip.Has(id))
+    if has and st.tooltips ~= false then tip:AddLine("Profiteer: hold Shift for details", 0.5, 0.5, 0.5) end
+    return
+  end
   local ok, err = pcall(AddInfo, tip, id)
   if not ok then CP.RecordError("tooltip", err) end
   local okO, errO = pcall(AddOwned, tip, id)
@@ -132,3 +140,14 @@ else
   Hook(ShoppingTooltip1)
   Hook(ShoppingTooltip2)
 end
+
+-- pressing or letting go of Shift while a tooltip is showing redraws it, so the details appear (or go) at once
+local sf = CreateFrame("Frame")
+sf:RegisterEvent("MODIFIER_STATE_CHANGED")
+sf:SetScript("OnEvent", function(_, _, key)
+  if not (key and key:find("SHIFT")) then return end
+  if not (CP.db and CP.db.settings and CP.db.settings.shiftTips ~= false) then return end
+  for _, t in ipairs({ GameTooltip, ItemRefTooltip }) do
+    if t and t:IsShown() and t.RefreshData then pcall(t.RefreshData, t) end
+  end
+end)

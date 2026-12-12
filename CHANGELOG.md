@@ -2,6 +2,7 @@
 
 ## 0.12.57
 
+- New: item tooltips show one dim line ("hold Shift for details") and the full Profiteer details only while Shift is held. Turn it off in the options.
 - Craft tooltip now shows which of your characters can make the item, and which can make each material (or who could still learn it).
 - Smaller saved price history (6 snapshots per item, 10 days) so the game keeps far less in memory and the Auction House stops freezing every few seconds.
 - The saved price history had grown past 35 MB (that is what stalled the game on load, save and in the auction house). History is now kept for 14 days with fewer snapshots per item, and older data is trimmed once at login.

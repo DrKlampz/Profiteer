@@ -44,6 +44,7 @@ local DEFAULTS = {
     priceBasis = "safe",   -- "safe" = min(current, 14-day median), or "current"
     minSales = 0,          -- hide crafts estimated to sell fewer than this per day
     tooltips = true,
+    shiftTips = true,      -- item tooltips show one hint line until Shift is held
     deTips = true,         -- disenchant odds on weapon and armor tooltips
     deAdvice = true,       -- say on the tooltip whether to disenchant or sell on the auction house
     openTips = true,       -- what clams, crates, lockboxes and scrolls gave you before, on their tooltips
