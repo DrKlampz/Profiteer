@@ -7,17 +7,25 @@ local T = {}
 CP.CraftTip = T
 
 local index, indexAt = nil, 0
+local makers = {}   -- output item id -> { known = {charKey}, canLearn = {charKey} }
 
 -- output item id -> recipe (a recipe a character knows wins over one it could still learn)
 local function Index()
   if index and GetTime() - indexAt < 20 then return index end
   index, indexAt = {}, GetTime()
+  makers = {}
   local d = CP.db
   if not d then return index end
   local function add(tbl, known)
-    for _, profs in pairs(tbl or {}) do
+    for ck, profs in pairs(tbl or {}) do
       for prof, list in pairs(profs) do
         for _, r in ipairs(list) do
+          if r.id then
+            local m = makers[r.id] or { known = {}, canLearn = {} }
+            makers[r.id] = m
+            local t = known and m.known or m.canLearn
+            t[#t + 1] = ck
+          end
           if r.id and not (index[r.id] and index[r.id].known and not known) then
             index[r.id] = { r = r, prof = prof, known = known }
           end
@@ -28,6 +36,19 @@ local function Index()
   add(d.unlearned, false)
   add(d.recipes, true)
   return index
+end
+
+-- "Name, Name" of the characters that know the recipe for an item (or could still learn it)
+local function Who(id, which)
+  Index()
+  local m = makers[id]
+  if not (m and m[which] and #m[which] > 0) then return nil end
+  local seen, out = {}, {}
+  for _, ck in ipairs(m[which]) do
+    local n = CP.ShortName and CP.ShortName(ck) or ck
+    if not seen[n] then seen[n] = true out[#out + 1] = n end
+  end
+  return table.concat(out, ", ")
 end
 
 local function Src(id)
@@ -46,11 +67,21 @@ function T.Tip(tip, id)
   tip:AddLine(" ")
   tip:AddLine(("Crafted with %s%s"):format(e.prof, r.yield and r.yield ~= 1 and (" (makes " .. r.yield .. ")") or ""), 0.2, 1, 0.6)
 
+  local mine = Who(id, "known")
+  if mine then
+    tip:AddDoubleLine("Can make it", mine, 0.6, 0.9, 1, 0.6, 0.9, 1)
+  else
+    local could = Who(id, "canLearn")
+    tip:AddDoubleLine("Nobody has learned it", could and ("could learn: " .. could) or "", 1, 0.5, 0.4, 0.7, 0.7, 0.7)
+  end
+
   local total, complete = 0, true
   for _, rg in ipairs(r.reagents) do
     local unit, src, rid = CP:SlotCost(rg)
     local name = CP.ItemName(rid or rg.id)
     local left = ("  %dx %s"):format(rg.count, name)
+    local rmk = Who(rid or rg.id, "known")
+    if rmk then left = left .. "  |cff66ccff[" .. rmk .. " can make]|r" end
     if unit then
       local how = (src == "vendor" and "vendor") or (src == "made" and "made from raw") or "AH"
       tip:AddDoubleLine(left, ("%s each |cff888888(%s)|r  =  %s"):format(CP.Money(unit), how, CP.Money(unit * rg.count)), 1, 1, 1, 1, 1, 1)
