@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.59
+
+- New: Waylaid Crates list. A "Crates" button on the main window (or Alt+Shift-click the minimap button) lists every crate, the trade goods that fill it, how many you hold across all your characters, and auction prices. Switch to "By material" to see which crates want each item, or show only bundles you can fill.
+- Waylaid Crate tooltips show what fills them; trade goods show which crates take them.
+
 ## 0.12.58
 
 - New: item tooltips show one dim line ("hold Shift for details") and the full Profiteer details only while Shift is held. Turn it off in the options.

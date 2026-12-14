@@ -106,6 +106,10 @@ local function Safe(tip, id)
     local ok5, err5 = pcall(CP.Opens.Tip, tip, id)
     if not ok5 then CP.RecordError("opens tooltip", err5) end
   end
+  if CP.Crates then
+    local ok6, err6 = pcall(CP.Crates.Tip, tip, id)
+    if not ok6 then CP.RecordError("crates tooltip", err6) end
+  end
   if CP.CraftTip then
     local ok4, err4 = pcall(CP.CraftTip.Tip, tip, id)
     if not ok4 then CP.RecordError("craft tooltip", err4) end

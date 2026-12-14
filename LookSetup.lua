@@ -94,6 +94,7 @@ CP.WinLook.Setup({
           end },
         { id = "report", name = "Report box", global = "ProfiteerReportFrame", strip = "backdrop", close = function(f) return f.closeBtn end },
         { id = "tracker", name = "Plan tracker window", global = "ProfiteerTrackerFrame", strip = "backdrop", close = function(f) return f.closeBtn end },
+        { id = "crates", name = "Waylaid Crates window", global = "ProfiteerCratesFrame", strip = "backdrop", close = function(f) return f.closeBtn end },
         { id = "level", name = "Level up window", global = "ProfiteerLevelFrame", strip = "backdrop", close = function(f) return f.closeBtn end },
         { id = "ah", name = "Auction house", global = "AuctionHouseFrame", strip = "template", defaultOn = true, skinAll = true,
           -- the game's own Browse page (search, categories, results) is left exactly as the game draws it

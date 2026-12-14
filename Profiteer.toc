@@ -29,6 +29,7 @@ AHCommon.lua
 LivePrice.lua
 SearchWatch.lua
 Leveling.lua
+Crates.lua
 AllCrafts.lua
 AHShopping.lua
 AHPlan.lua
