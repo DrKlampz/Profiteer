@@ -266,6 +266,34 @@ local function Crafters(name)
   return who
 end
 
+-- ready-made shopping lists for the auction house: { group, name, { id, want, id, want, ... } }
+function K.ShoppingLists()
+  local out = {}
+  local function crateName(c) return CrateName(c[1]) end
+  for _, lv in ipairs({ 10, 20, 35 }) do
+    local want, order = {}, {}
+    for _, c in ipairs(K.list) do
+      if c[2] == lv then
+        for i = 1, #c[3], 2 do
+          local id, n = c[3][i], c[3][i + 1]
+          if not want[id] then order[#order + 1] = id end
+          want[id] = math.max(want[id] or 0, n)
+        end
+      end
+    end
+    local flat = {}
+    for _, id in ipairs(order) do flat[#flat + 1] = id flat[#flat + 1] = want[id] end
+    out[#out + 1] = { "Waylaid Crates", "All level " .. lv .. " crate materials", flat }
+  end
+  for _, c in ipairs(K.list) do
+    out[#out + 1] = { "Waylaid Crates", crateName(c) .. " (level " .. c[2] .. ")", c[3] }
+  end
+  local w = {}
+  for _, x in ipairs(K.writs) do w[#w + 1] = x[1] w[#w + 1] = 1 end
+  out[#out + 1] = { "Crafting writs", "All Craftsman's Writs", w }
+  return out
+end
+
 local mode, onlyFill = "crate", false
 local function Build()
   local out = {}

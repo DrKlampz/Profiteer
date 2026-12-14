@@ -215,6 +215,21 @@ function Lists.Fill()
   table.sort(names, function(a, b) return a:lower() < b:lower() end)
   for _, n in ipairs(names) do if match(n) then local g = group("Your lists") g.items[#g.items + 1] = { name = n, label = n, kind = "mine", entries = Mine()[n] } end end
   for _, b in ipairs(BUILTIN) do if match(b[1]) then local g = group("Ready-made") g.items[#g.items + 1] = { name = b[1], label = b[1], kind = "built", entries = Entries(b[2]) } end end
+  if CP.Crates and CP.Crates.ShoppingLists then
+    for _, b in ipairs(CP.Crates.ShoppingLists()) do
+      if match(b[2]) or match(b[1]) then
+        local es, p = {}, b[3]
+        for i = 1, #p, 2 do
+          if Known(p[i]) then
+            es[#es + 1] = { id = p[i], want = p[i + 1] }
+            if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, p[i]) end
+          end
+        end
+        local g = group(b[1])
+        g.items[#g.items + 1] = { name = b[2], label = b[2], kind = "built", entries = es }
+      end
+    end
+  end
   for _, b in ipairs(Consumables()) do
     if match(b[1]) then
       local prof, kind = b[1]:match("^(.-): (.+)$")
