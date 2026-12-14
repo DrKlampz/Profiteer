@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.61
+
+- Every time the auction house opens, Profiteer now tries a full scan on its own. If a full scan is not allowed yet or gets no answer, it prices just your starred crafts (and their materials) item by item instead. Turn it off in the options.
+
 ## 0.12.60
 
 - New: the crates window also lists all 150 Craftsman's Writ crafting quests (cycle with the top-left button): what to craft, whether you hold the writ, and which of your characters can make it.
@@ -191,7 +195,6 @@
 ## 0.12.26
 
 - Internal update to the shared window look code. Nothing you will notice changed
-
 
 ## 0.12.25
 

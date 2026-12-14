@@ -113,6 +113,25 @@ function S:Abort(reason)
   CP:Print("Scan stopped: " .. reason)
   Status("Scan stopped: " .. reason)
   S.StartCountdown()
+  -- an automatic full scan that did not work: price your starred crafts one by one instead
+  if st.auto then CP.After(1, S.FavoritePrices) end
+end
+
+-- price just the starred (favorite) crafts and their materials, item by item (the "Live prices" lookup); used when a full
+-- scan is not allowed right now or did not get an answer
+function S.FavoritePrices()
+  if not (CP.db and CP.Live and AHOpen()) or CP.Live.running or st.running then return end
+  if time() - (CP.db.lastFavLive or 0) < 600 then return end
+  local ok, ids = pcall(CP.Live.VisibleIds)
+  if not ok or not ids or #ids == 0 then
+    -- the crafts list may not be built yet (the window was never opened): build it once and try again
+    if CP.BuildResults and CP.UI then pcall(function() CP.UI.allResults = CP:BuildResults() end) end
+    ok, ids = pcall(CP.Live.VisibleIds)
+  end
+  if not ok or not ids or #ids == 0 then return end
+  CP.db.lastFavLive = time()
+  CP:Print("Full scan not available right now: updating the prices of your starred crafts instead.")
+  CP.Live.Start(ids)
 end
 
 -- after a throttled scan, keep the status line counting down to the next allowed full scan
@@ -274,7 +293,7 @@ function S.WaitLeft()
   return math.max(0, left)
 end
 
-function S:Start(force)
+function S:Start(force, auto)
   if st.running then CP:Print("A scan is already running."); return end
   if not (C_AuctionHouse and C_AuctionHouse.ReplicateItems and C_AuctionHouse.GetNumReplicateItems) then
     CP:Print("This client has no full-scan API. Type /pf debug for details.")
@@ -295,7 +314,7 @@ function S:Start(force)
   -- (the time of the request is noted when it is actually sent)
 
   -- the game queues auction requests and drops one made while its queue is busy: wait until it is ready, then send
-  st = { running = true, state = "queued", t = 0, acc = {}, set = TrackedSet(), n = 0, trace = { counts = {}, order = {} } }
+  st = { running = true, auto = auto, state = "queued", t = 0, acc = {}, set = TrackedSet(), n = 0, trace = { counts = {}, order = {} } }
   Status("Waiting for the auction house to be ready...")
 end
 
@@ -357,8 +376,12 @@ frame:SetScript("OnEvent", CP.Safe("scanner", function(_, event, ...)
   if event == "AUCTION_HOUSE_SHOW" then
     ahOpen = true
     -- fully automatic: refresh prices whenever the AH opens and data is stale
-    if CP.db and CP.db.settings.autoScanOpt == true and S.WaitLeft() <= 0 then
-      CP.After(1.5, function() if AHOpen() then S:Start() end end)
+    if CP.db and CP.db.settings.autoOpenScan ~= false then
+      CP.After(1.5, function()
+        if not AHOpen() then return end
+        if S.WaitLeft() <= 0 then S:Start(false, true)      -- try the whole auction house; if it fails, the starred crafts follow
+        else S.FavoritePrices() end                         -- tried too recently: just the starred crafts
+      end)
     end
   elseif event == "AUCTION_HOUSE_CLOSED" then
     CP.AHSource.here = nil
