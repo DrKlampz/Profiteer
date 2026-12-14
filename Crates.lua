@@ -41,6 +41,160 @@ K.list = {
   { 248713, 35, { 15994, 5, 18631, 5, 16000, 2 } },
 }
 
+-- Craftsman's Writs: the item that starts each crafting quest, and what you must craft for it (all level 60)
+K.writs = {
+  { 264011, "Elixir of Ogre's Strength" },
+  { 264012, "Elixir of Wisdom" },
+  { 264013, "Lesser Mana Potion" },
+  { 264014, "Shadow Protection Potion" },
+  { 264015, "Free Action Potion" },
+  { 264016, "Elixir of Lesser Agility" },
+  { 264017, "Lesser Troll's Blood Elixir" },
+  { 264018, "Elixir of Defense" },
+  { 264019, "Draught of Water Breathing" },
+  { 264020, "Pearl-Handled Dagger" },
+  { 264021, "Golden Rod" },
+  { 264022, "Iridescent Hammer" },
+  { 264023, "Silver Skeleton Key" },
+  { 264024, "Heavy Bronze Mace" },
+  { 264025, "Rough Bronze Leggings" },
+  { 264026, "Green Iron Gauntlets" },
+  { 264027, "Big Bronze Knife" },
+  { 264028, "Green Iron Boots" },
+  { 264029, "Ornate Spyglass" },
+  { 264030, "Explosive Sheep" },
+  { 264031, "Moonsight Rifle" },
+  { 264032, "Minor Recombobulator" },
+  { 264033, "Practice Lock" },
+  { 264034, "Shadow Goggles" },
+  { 264035, "Gnomish Universal Remote" },
+  { 264036, "Big Bronze Bomb" },
+  { 264037, "Crafted Solid Shot" },
+  { 264038, "Heavy Leather Ball" },
+  { 264039, "Fine Leather Pants" },
+  { 264040, "Herbalist's Gloves" },
+  { 264041, "Dark Leather Tunic" },
+  { 264042, "Pilferer's Gloves" },
+  { 264043, "Heavy Quiver" },
+  { 264044, "Dark Leather Shoulders" },
+  { 264045, "Barbaric Gloves" },
+  { 264046, "Red Whelp Gloves" },
+  { 264047, "Lesser Wizard's Robe" },
+  { 264048, "Blue Overalls" },
+  { 264049, "Azure Silk Hood" },
+  { 264050, "Small Silk Pack" },
+  { 264051, "Phoenix Pants" },
+  { 264052, "Red Woolen Boots" },
+  { 264053, "Colorful Kilt" },
+  { 264054, "Greater Adept's Robe" },
+  { 264055, "Spider Silk Slippers" },
+  { 264056, "Frost Protection Potion" },
+  { 264057, "Lesser Invisibility Potion" },
+  { 264058, "Lesser Stoneshield Potion" },
+  { 264059, "Nature Protection Potion" },
+  { 264060, "Catseye Draught" },
+  { 264061, "Great Rage Potion" },
+  { 264062, "Mana Potion" },
+  { 264063, "Fire Protection Potion" },
+  { 264064, "Shadow Oil" },
+  { 264065, "Goblin Rocket Fuel" },
+  { 264066, "Elixir of Agility" },
+  { 264067, "Wildvine Potion" },
+  { 264068, "Steel Plate Helm" },
+  { 264069, "Inlaid Mithril Cylinder" },
+  { 264070, "Steel Weapon Chain" },
+  { 264071, "Ornate Mithril Shoulders" },
+  { 264072, "Blue Glittering Axe" },
+  { 264073, "Moonsteel Broadsword" },
+  { 264074, "Golden Scale Coif" },
+  { 264075, "Solid Sharpening Stone" },
+  { 264076, "Wicked Mithril Blade" },
+  { 264077, "Truesilver Rod" },
+  { 264078, "Golden Scale Gauntlets" },
+  { 264079, "Heavy Mithril Axe" },
+  { 264080, "Mechanical Dragonling" },
+  { 264081, "Advanced Target Dummy" },
+  { 264082, "Craftsman's Monocle" },
+  { 264083, "Goblin Land Mine" },
+  { 264084, "Catseye Ultra Goggles" },
+  { 264085, "Unstable Trigger" },
+  { 264086, "Flash Bomb" },
+  { 264087, "Fire Goggles" },
+  { 264088, "Mithril Frag Bomb" },
+  { 264089, "Gyromatic Micro-Adjuster" },
+  { 264090, "Mechanical Repair Kit" },
+  { 264091, "Dark Iron Bomb" },
+  { 264092, "Comfortable Leather Hat" },
+  { 264093, "Guardian Cloak" },
+  { 264094, "Dusky Bracers" },
+  { 264095, "Wild Leather Helmet" },
+  { 264096, "Wild Leather Shoulders" },
+  { 264097, "Quickdraw Quiver" },
+  { 264098, "Swift Boots" },
+  { 264099, "Nightscape Shoulders" },
+  { 264100, "Big Voodoo Mask" },
+  { 264101, "Big Voodoo Robe" },
+  { 264102, "Turtle Scale Breastplate" },
+  { 264103, "Thick Leather Ammo Pouch" },
+  { 264104, "Mageweave Bag" },
+  { 264105, "Shadoweave Gloves" },
+  { 264106, "Crimson Silk Robe" },
+  { 264107, "Shadoweave Robe" },
+  { 264108, "Enchanted Mageweave Pouch" },
+  { 264109, "Star Belt" },
+  { 264110, "Black Mageweave Vest" },
+  { 264111, "Red Mageweave Pants" },
+  { 264112, "Orange Martial Shirt" },
+  { 264113, "White Bandit Mask" },
+  { 264114, "Cindercloth Robe" },
+  { 264115, "Earthen Silk Belt" },
+  { 264116, "Potion of Demonslaying" },
+  { 264117, "Dreamless Sleep Potion" },
+  { 264118, "Greater Fire Protection Potion" },
+  { 264119, "Draught of Detect Demon" },
+  { 264120, "Gift of Arthas" },
+  { 264121, "Flask of Chromatic Resistance" },
+  { 264122, "Limited Invulnerability Potion" },
+  { 264123, "Major Rejuvenation Potion" },
+  { 264124, "Distilled Firewater" },
+  { 264125, "Radiant Circlet" },
+  { 264126, "Radiant Belt" },
+  { 264127, "Orcish War Leggings" },
+  { 264128, "Mithril Spurs" },
+  { 264129, "Imperial Plate Chest" },
+  { 264130, "Darkrune Gauntlets" },
+  { 264131, "Huge Thorium Battleaxe" },
+  { 264132, "Arcanite Skeleton Key" },
+  { 264133, "Ebon Shiv" },
+  { 264134, "Masterwork Target Dummy" },
+  { 264135, "Green Lens" },
+  { 264136, "Lifelike Mechanical Toad" },
+  { 264137, "Gnomish Alarm-O-Bot" },
+  { 264138, "Goblin Jumper Cables XL" },
+  { 264139, "Field Repair Bot 74A" },
+  { 264140, "Truesilver Transformer" },
+  { 264141, "Sniper Scope" },
+  { 264142, "Tranquil Mechanical Yeti" },
+  { 264143, "Wicked Leather Pants" },
+  { 264144, "Gordok Ogre Suit" },
+  { 264145, "Volcanic Breastplate" },
+  { 264146, "Runic Leather Headband" },
+  { 264147, "Wicked Leather Bracers" },
+  { 264148, "Chimeric Vest" },
+  { 264149, "Heavy Scorpid Helm" },
+  { 264150, "Runic Leather Bracers" },
+  { 264151, "Frostsaber Boots" },
+  { 264152, "Wizardweave Turban" },
+  { 264153, "Runecloth Bag" },
+  { 264154, "Runecloth Boots" },
+  { 264155, "Tuxedo Jacket" },
+  { 264156, "Felcloth Boots" },
+  { 264157, "Cenarion Herb Bag" },
+  { 264158, "Shadoweave Mask" },
+  { 264159, "Ghostweave Vest" },
+  { 264160, "Soul Pouch" },
+}
+
 local byCrate
 local function Index()
   if byCrate then return byCrate end
@@ -99,6 +253,19 @@ function K.Tip(tip, id)
   end
 end
 
+local function Crafters(name)
+  local who = {}
+  for key, profs in pairs((CP.db and CP.db.recipes) or {}) do
+    for prof, recs in pairs(profs) do
+      for _, r in ipairs(recs) do
+        if r.name == name then who[#who + 1] = (CP.ShortName and CP.ShortName(key) or tostring(key)) .. " (" .. prof .. ")" break end
+      end
+    end
+  end
+  table.sort(who)
+  return who
+end
+
 local mode, onlyFill = "crate", false
 local function Build()
   local out = {}
@@ -124,6 +291,18 @@ local function Build()
         for _, l in ipairs(lines) do add(l) end
       end
     end
+  elseif mode == "writ" then
+    local shown = 0
+    for _, w in ipairs(K.writs) do
+      local who = Crafters(w[2])
+      if #who > 0 or not onlyFill then
+        shown = shown + 1
+        local h = Held(w[1])
+        add(("|cffffd100%s|r%s"):format(w[2], h > 0 and ("  |cff55ff55you hold the writ" .. (h > 1 and (" x" .. h) or "") .. "|r") or ""))
+        add("   " .. (#who > 0 and ("|cff55ff55Can craft:|r |cffdddddd" .. table.concat(who, ", ") .. "|r") or "|cffaaaaaaNo character of yours knows this recipe|r"))
+      end
+    end
+    if shown == 0 then add("|cffaaaaaaNone yet. Open your profession windows so Profiteer learns your recipes.|r") end
   else
     local mats, order = {}, {}
     for _, c in ipairs(K.list) do
@@ -151,9 +330,10 @@ function K.Refresh()
   if not f or not f:IsShown() then return end
   f.text:SetText(Build())
   f.child:SetHeight(math.max(10, f.text:GetStringHeight() + 8))
-  f.modeBtn:SetText(mode == "crate" and "By material" or "By crate")
+  f.modeBtn:SetText(mode == "crate" and "By material" or (mode == "mat" and "Crafting writs" or "By crate"))
   f.note:SetText(mode == "crate" and "A crate takes ONE bundle. Green = you hold enough. Counts are all your characters (bags and bank)."
-    or "Every trade good a crate takes, and which crates want it.")
+    or (mode == "mat" and "Every trade good a crate takes, and which crates want it."
+    or "Craftsman's Writ quests (level 60): craft the item named, then hand it in with the writ. Shows who of yours can make it."))
 end
 
 local function Create()
@@ -184,20 +364,20 @@ local function Create()
 
   local title = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   title:SetPoint("TOP", 0, -16)
-  title:SetText("Waylaid Crates")
+  title:SetText("Waylaid Crates and Crafting Writs")
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -6, -6)
   f.closeBtn = close
 
   f.modeBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-  f.modeBtn:SetSize(110, 22)
+  f.modeBtn:SetSize(120, 22)
   f.modeBtn:SetPoint("TOPLEFT", 24, -42)
-  f.modeBtn:SetScript("OnClick", function() mode = (mode == "crate") and "mat" or "crate" K.Refresh() end)
+  f.modeBtn:SetScript("OnClick", function() mode = (mode == "crate") and "mat" or (mode == "mat" and "writ" or "crate") K.Refresh() end)
 
   local cb = CreateFrame("CheckButton", "ProfiteerCratesOnlyFill", f, "UICheckButtonTemplate")
   cb:SetPoint("LEFT", f.modeBtn, "RIGHT", 10, 0)
   local t = _G["ProfiteerCratesOnlyFillText"] or cb.Text
-  if t then pcall(function() t:SetText("Only bundles I can fill") end) end
+  if t then pcall(function() t:SetText("Only ones I can fill/craft") end) end
   cb:SetScript("OnClick", function(self) onlyFill = self:GetChecked() and true or false K.Refresh() end)
 
   f.note = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")

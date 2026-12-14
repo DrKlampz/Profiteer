@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.60
+
+- New: the crates window also lists all 150 Craftsman's Writ crafting quests (cycle with the top-left button): what to craft, whether you hold the writ, and which of your characters can make it.
+
 ## 0.12.59
 
 - New: Waylaid Crates list. A "Crates" button on the main window (or Alt+Shift-click the minimap button) lists every crate, the trade goods that fill it, how many you hold across all your characters, and auction prices. Switch to "By material" to see which crates want each item, or show only bundles you can fill.
