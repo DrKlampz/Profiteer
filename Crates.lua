@@ -195,6 +195,162 @@ K.writs = {
   { 264160, "Soul Pouch" },
 }
 
+-- what each Craftsman's Writ item needs (one craft): name = "item:count,...", and which profession makes it
+K.writMats = {
+  ["Elixir of Wisdom"] = "785:1,2450:2,3371:1",
+  ["Lesser Mana Potion"] = "785:1,3820:1,3371:1",
+  ["Shadow Protection Potion"] = "3369:1,3356:1,3372:1",
+  ["Free Action Potion"] = "6370:2,3820:1,3372:1",
+  ["Elixir of Lesser Agility"] = "3355:1,2452:1,3372:1",
+  ["Lesser Troll's Blood Elixir"] = "2453:2,2450:2,3372:1",
+  ["Elixir of Defense"] = "3355:1,3821:1,3372:1",
+  ["Draught of Water Breathing"] = "3820:1,6370:2,3371:1",
+  ["Golden Rod"] = "3577:1,3478:2",
+  ["Iridescent Hammer"] = "2841:10,3466:1,5500:1,3478:2,2319:2",
+  ["Silver Skeleton Key"] = "2842:1,3470:1",
+  ["Heavy Bronze Mace"] = "2841:8,3466:1,1206:1,1210:1,3478:2,2319:2",
+  ["Rough Bronze Leggings"] = "2841:6",
+  ["Green Iron Gauntlets"] = "3575:4,5498:2,3478:2,2605:1",
+  ["Big Bronze Knife"] = "2841:6,2880:4,3470:2,818:1,2319:1",
+  ["Green Iron Boots"] = "3575:4,1705:2,3478:2,2605:1",
+  ["Ornate Spyglass"] = "4371:2,4375:2,4363:1,1206:1",
+  ["Explosive Sheep"] = "4382:1,4375:1,4377:2,2592:2",
+  ["Moonsight Rifle"] = "4371:3,4375:3,4400:1,1705:2",
+  ["Minor Recombobulator"] = "4371:1,4375:2,2319:2,1206:1",
+  ["Practice Lock"] = "2841:1,4359:2,2880:1",
+  ["Shadow Goggles"] = "2319:4,1210:2",
+  ["Gnomish Universal Remote"] = "2841:6,4375:1,814:2,818:1,774:1",
+  ["Big Bronze Bomb"] = "4377:2,2841:3,4404:1",
+  ["Crafted Solid Shot"] = "4377:1,2841:1",
+  ["Heavy Leather Ball"] = "4234:2,2321:1",
+  ["Fine Leather Pants"] = "2319:8,2997:1,2321:1",
+  ["Herbalist's Gloves"] = "2319:8,3356:4,2321:2",
+  ["Dark Leather Tunic"] = "2319:6,2321:1,4340:1",
+  ["Pilferer's Gloves"] = "2319:10,5373:2,2321:2",
+  ["Heavy Quiver"] = "4234:8,2321:2",
+  ["Dark Leather Shoulders"] = "2319:12,3390:1,4340:1,2321:2",
+  ["Barbaric Gloves"] = "4234:6,5637:2,2321:1",
+  ["Red Whelp Gloves"] = "7287:6,2319:4,2321:1",
+  ["Lesser Wizard's Robe"] = "4305:2,2321:2,3182:2",
+  ["Blue Overalls"] = "2997:4,2321:2,6260:2",
+  ["Azure Silk Hood"] = "4305:2,6260:2,2321:1",
+  ["Small Silk Pack"] = "4305:3,4234:2,2321:3",
+  ["Phoenix Pants"] = "2997:6,5500:1,2321:3",
+  ["Red Woolen Boots"] = "2997:4,2318:2,2321:1,2604:2",
+  ["Colorful Kilt"] = "2997:5,2604:3,2321:1",
+  ["Greater Adept's Robe"] = "2997:5,2321:3,2604:3",
+  ["Spider Silk Slippers"] = "4305:3,3182:1,2321:2",
+  ["Frost Protection Potion"] = "3819:1,3821:1,3372:1",
+  ["Lesser Invisibility Potion"] = "3818:1,3355:1,3372:1",
+  ["Lesser Stoneshield Potion"] = "3858:1,3821:1,3372:1",
+  ["Nature Protection Potion"] = "3357:1,3820:1,3372:1",
+  ["Catseye Draught"] = "3821:1,3818:1,3372:1",
+  ["Great Rage Potion"] = "5637:1,3356:1,3372:1",
+  ["Mana Potion"] = "3820:1,3356:1,3372:1",
+  ["Fire Protection Potion"] = "4402:1,6371:1,3372:1",
+  ["Shadow Oil"] = "3818:4,3369:4,3372:1",
+  ["Goblin Rocket Fuel"] = "4625:1,9260:1,3372:1",
+  ["Elixir of Agility"] = "3820:1,3821:1,3372:1",
+  ["Wildvine Potion"] = "8153:1,8831:1,8925:1",
+  ["Steel Plate Helm"] = "3859:14,7966:1",
+  ["Inlaid Mithril Cylinder"] = "3860:5,3577:1,6037:1",
+  ["Steel Weapon Chain"] = "3859:8,3486:2,4234:4",
+  ["Ornate Mithril Shoulders"] = "3860:12,6037:1,4304:6",
+  ["Blue Glittering Axe"] = "3860:16,7909:2,7966:1,4304:4",
+  ["Moonsteel Broadsword"] = "3859:8,3466:2,3486:2,1705:3,4234:3",
+  ["Golden Scale Coif"] = "3859:8,3577:2,3486:2",
+  ["Solid Sharpening Stone"] = "7912:1",
+  ["Wicked Mithril Blade"] = "3860:14,6037:4,7966:1,4304:2",
+  ["Truesilver Rod"] = "6037:1,3486:1",
+  ["Golden Scale Gauntlets"] = "3859:10,3577:4,3486:4,3864:1",
+  ["Heavy Mithril Axe"] = "3860:12,3864:2,7966:1,4234:4",
+  ["Mechanical Dragonling"] = "4382:1,4387:4,4389:4,3864:2,7191:1",
+  ["Advanced Target Dummy"] = "4387:1,4382:1,4389:1,4234:4",
+  ["Craftsman's Monocle"] = "4234:6,3864:2",
+  ["Goblin Land Mine"] = "4377:3,3575:2,4389:1",
+  ["Catseye Ultra Goggles"] = "4304:4,7909:2,10592:1",
+  ["Unstable Trigger"] = "3860:1,4338:1,10505:1",
+  ["Flash Bomb"] = "4611:1,4377:1,4306:1",
+  ["Fire Goggles"] = "4385:1,3864:2,7068:2,4234:4",
+  ["Mithril Frag Bomb"] = "10561:1,10560:1,10505:1",
+  ["Mechanical Repair Kit"] = "3860:1,4338:1,10505:1",
+  ["Dark Iron Bomb"] = "15994:2,11371:1,15992:3,14047:3",
+  ["Comfortable Leather Hat"] = "4234:12,4236:2,4291:2",
+  ["Guardian Cloak"] = "4234:14,4305:2,4291:2",
+  ["Dusky Bracers"] = "4234:16,2325:1,4291:2",
+  ["Wild Leather Helmet"] = "4304:10,8153:2,8172:1",
+  ["Wild Leather Shoulders"] = "4304:10,8153:1,8172:1",
+  ["Quickdraw Quiver"] = "4304:12,8172:1,8949:1,4291:4",
+  ["Swift Boots"] = "4234:10,2459:2,4337:2,4291:1",
+  ["Nightscape Shoulders"] = "4304:8,4338:6,4291:3",
+  ["Big Voodoo Mask"] = "4304:8,8151:6,8343:1",
+  ["Big Voodoo Robe"] = "4304:10,8151:4,8343:1",
+  ["Turtle Scale Breastplate"] = "4304:6,8167:12,8343:1",
+  ["Thick Leather Ammo Pouch"] = "4304:10,8172:1,8951:1,4291:6",
+  ["Mageweave Bag"] = "4339:4,4291:2",
+  ["Shadoweave Gloves"] = "4339:5,10285:5,8343:2",
+  ["Crimson Silk Robe"] = "4305:8,7068:4,3827:2,2604:4,4291:1",
+  ["Shadoweave Robe"] = "4339:3,10285:2,8343:1",
+  ["Enchanted Mageweave Pouch"] = "4339:4,11137:4,8343:2",
+  ["Star Belt"] = "4339:4,4234:4,3864:1,7071:1,4291:1",
+  ["Black Mageweave Vest"] = "4339:2,4291:3",
+  ["Red Mageweave Pants"] = "4339:3,2604:2,8343:1",
+  ["Orange Martial Shirt"] = "4339:2,6261:2,8343:1",
+  ["White Bandit Mask"] = "4339:1,2324:1,8343:1",
+  ["Cindercloth Robe"] = "4339:5,7077:2,8343:2",
+  ["Earthen Silk Belt"] = "4305:5,7067:4,4234:4,7071:1,4291:2",
+  ["Dreamless Sleep Potion"] = "8831:3,8925:1",
+  ["Greater Fire Protection Potion"] = "7068:1,13463:1,8925:1",
+  ["Draught of Detect Demon"] = "8846:2,8925:1",
+  ["Gift of Arthas"] = "8836:1,8839:1,8925:1",
+  ["Flask of Chromatic Resistance"] = "13467:30,13465:10,13468:1,8925:1",
+  ["Limited Invulnerability Potion"] = "8839:2,8845:1,8925:1",
+  ["Major Rejuvenation Potion"] = "10286:1,13464:4,13463:4,18256:1",
+  ["Distilled Firewater"] = "3819:4,8846:2,3372:1",
+  ["Radiant Circlet"] = "12359:18,7077:4",
+  ["Radiant Belt"] = "12359:10,7077:2",
+  ["Orcish War Leggings"] = "3860:12,7067:1",
+  ["Mithril Spurs"] = "3860:4,7966:3",
+  ["Imperial Plate Chest"] = "12359:40,7910:2",
+  ["Darkrune Gauntlets"] = "12359:12,20520:6,6037:6,12810:2",
+  ["Huge Thorium Battleaxe"] = "12359:40,12644:6,8170:6",
+  ["Arcanite Skeleton Key"] = "12360:1,12644:1",
+  ["Ebon Shiv"] = "3860:12,6037:6,7910:2,7966:1,4304:2",
+  ["Masterwork Target Dummy"] = "10561:1,16000:1,15994:2,6037:1,8170:2,14047:4",
+  ["Green Lens"] = "4304:8,1529:3,7909:3,10286:2,8153:2",
+  ["Lifelike Mechanical Toad"] = "12803:1,15994:4,10558:1,8170:1",
+  ["Goblin Jumper Cables XL"] = "15994:2,18631:2,7191:2,14227:2,7910:2",
+  ["Field Repair Bot 74A"] = "12359:12,8170:4,7191:1,7067:2,7068:1",
+  ["Truesilver Transformer"] = "6037:2,7067:2,7069:1",
+  ["Sniper Scope"] = "10559:1,7910:1,6037:2",
+  ["Tranquil Mechanical Yeti"] = "15407:1,15994:4,7079:2,18631:2,10558:1",
+  ["Wicked Leather Pants"] = "8170:16,15407:1,2325:3,14341:1",
+  ["Gordok Ogre Suit"] = "8170:4,14048:2,18240:1,14341:1",
+  ["Volcanic Breastplate"] = "8170:8,7078:1,7076:1,14341:1",
+  ["Runic Leather Headband"] = "8170:14,14047:10,14341:1",
+  ["Wicked Leather Bracers"] = "8170:8,2325:1,14341:1",
+  ["Chimeric Vest"] = "8170:10,15423:10,14341:1",
+  ["Heavy Scorpid Helm"] = "8170:8,15408:12,15407:1,14341:1",
+  ["Runic Leather Bracers"] = "8170:6,7971:1,14047:6,14341:1",
+  ["Frostsaber Boots"] = "8170:4,15422:6,14341:1",
+  ["Wizardweave Turban"] = "14048:6,11176:4,7910:1,14341:1",
+  ["Runecloth Bag"] = "14048:5,8170:2,14341:1",
+  ["Runecloth Boots"] = "14048:4,14227:2,8170:4,14341:1",
+  ["Tuxedo Jacket"] = "4339:5,8343:3",
+  ["Felcloth Boots"] = "14048:6,14256:4,8170:4,14341:1",
+  ["Cenarion Herb Bag"] = "14048:5,8831:10,11040:8,14341:2",
+  ["Shadoweave Mask"] = "4339:2,10285:8,8343:2",
+  ["Ghostweave Vest"] = "14048:6,9210:4,14227:1,14341:1",
+  ["Soul Pouch"] = "14048:6,8170:4,7972:2,14341:1",
+}
+K.writProf = {
+  { "Alchemy", { "Elixir of Wisdom", "Lesser Mana Potion", "Shadow Protection Potion", "Free Action Potion", "Elixir of Lesser Agility", "Lesser Troll's Blood Elixir", "Elixir of Defense", "Draught of Water Breathing", "Frost Protection Potion", "Lesser Invisibility Potion", "Lesser Stoneshield Potion", "Nature Protection Potion", "Catseye Draught", "Great Rage Potion", "Mana Potion", "Fire Protection Potion", "Shadow Oil", "Goblin Rocket Fuel", "Elixir of Agility", "Wildvine Potion", "Dreamless Sleep Potion", "Greater Fire Protection Potion", "Draught of Detect Demon", "Gift of Arthas", "Flask of Chromatic Resistance", "Limited Invulnerability Potion", "Major Rejuvenation Potion", "Distilled Firewater" } },
+  { "Blacksmithing", { "Golden Rod", "Iridescent Hammer", "Silver Skeleton Key", "Heavy Bronze Mace", "Rough Bronze Leggings", "Green Iron Gauntlets", "Big Bronze Knife", "Green Iron Boots", "Steel Plate Helm", "Inlaid Mithril Cylinder", "Steel Weapon Chain", "Ornate Mithril Shoulders", "Blue Glittering Axe", "Moonsteel Broadsword", "Golden Scale Coif", "Solid Sharpening Stone", "Wicked Mithril Blade", "Truesilver Rod", "Golden Scale Gauntlets", "Heavy Mithril Axe", "Radiant Circlet", "Radiant Belt", "Orcish War Leggings", "Mithril Spurs", "Imperial Plate Chest", "Darkrune Gauntlets", "Huge Thorium Battleaxe", "Arcanite Skeleton Key", "Ebon Shiv" } },
+  { "Engineering", { "Ornate Spyglass", "Explosive Sheep", "Moonsight Rifle", "Minor Recombobulator", "Practice Lock", "Shadow Goggles", "Gnomish Universal Remote", "Big Bronze Bomb", "Crafted Solid Shot", "Mechanical Dragonling", "Advanced Target Dummy", "Craftsman's Monocle", "Goblin Land Mine", "Catseye Ultra Goggles", "Unstable Trigger", "Flash Bomb", "Fire Goggles", "Mithril Frag Bomb", "Mechanical Repair Kit", "Dark Iron Bomb", "Masterwork Target Dummy", "Green Lens", "Lifelike Mechanical Toad", "Goblin Jumper Cables XL", "Field Repair Bot 74A", "Truesilver Transformer", "Sniper Scope", "Tranquil Mechanical Yeti" } },
+  { "Leatherworking", { "Heavy Leather Ball", "Fine Leather Pants", "Herbalist's Gloves", "Dark Leather Tunic", "Pilferer's Gloves", "Heavy Quiver", "Dark Leather Shoulders", "Barbaric Gloves", "Red Whelp Gloves", "Comfortable Leather Hat", "Guardian Cloak", "Dusky Bracers", "Wild Leather Helmet", "Wild Leather Shoulders", "Quickdraw Quiver", "Swift Boots", "Nightscape Shoulders", "Big Voodoo Mask", "Big Voodoo Robe", "Turtle Scale Breastplate", "Thick Leather Ammo Pouch", "Wicked Leather Pants", "Gordok Ogre Suit", "Volcanic Breastplate", "Runic Leather Headband", "Wicked Leather Bracers", "Chimeric Vest", "Heavy Scorpid Helm", "Runic Leather Bracers", "Frostsaber Boots" } },
+  { "Tailoring", { "Lesser Wizard's Robe", "Blue Overalls", "Azure Silk Hood", "Small Silk Pack", "Phoenix Pants", "Red Woolen Boots", "Colorful Kilt", "Greater Adept's Robe", "Spider Silk Slippers", "Mageweave Bag", "Shadoweave Gloves", "Crimson Silk Robe", "Shadoweave Robe", "Enchanted Mageweave Pouch", "Star Belt", "Black Mageweave Vest", "Red Mageweave Pants", "Orange Martial Shirt", "White Bandit Mask", "Cindercloth Robe", "Earthen Silk Belt", "Wizardweave Turban", "Runecloth Bag", "Runecloth Boots", "Tuxedo Jacket", "Felcloth Boots", "Cenarion Herb Bag", "Shadoweave Mask", "Ghostweave Vest", "Soul Pouch" } },
+}
+
 local byCrate
 local function Index()
   if byCrate then return byCrate end
@@ -288,9 +444,36 @@ function K.ShoppingLists()
   for _, c in ipairs(K.list) do
     out[#out + 1] = { "Waylaid Crates", crateName(c) .. " (level " .. c[2] .. ")", c[3] }
   end
+  -- buy the crates and the writs themselves
+  local cr = {}
+  for _, c in ipairs(K.list) do cr[#cr + 1] = c[1] cr[#cr + 1] = 1 end
+  out[#out + 1] = { "Buy crates and writs", "All Waylaid Crates", cr }
   local w = {}
   for _, x in ipairs(K.writs) do w[#w + 1] = x[1] w[#w + 1] = 1 end
-  out[#out + 1] = { "Crafting writs", "All Craftsman's Writs", w }
+  out[#out + 1] = { "Buy crates and writs", "All Craftsman's Writs", w }
+  -- what you buy to craft the writ items: one list per profession, and one per writ
+  local function parse(str)
+    local t = {}
+    for id, n in str:gmatch("(%d+):(%d+)") do t[#t + 1] = tonumber(id) t[#t + 1] = tonumber(n) end
+    return t
+  end
+  for _, pr in ipairs(K.writProf) do
+    local sum, order = {}, {}
+    for _, name in ipairs(pr[2]) do
+      local m = K.writMats[name]
+      if m then
+        local t = parse(m)
+        for i = 1, #t, 2 do
+          if not sum[t[i]] then order[#order + 1] = t[i] end
+          sum[t[i]] = (sum[t[i]] or 0) + t[i + 1]
+        end
+        out[#out + 1] = { "Writ materials: " .. pr[1], name, t }
+      end
+    end
+    local flat = {}
+    for _, id in ipairs(order) do flat[#flat + 1] = id flat[#flat + 1] = sum[id] end
+    table.insert(out, #out - #pr[2] + 1 > 0 and (#out - #pr[2] + 1) or 1, { "Writ materials: " .. pr[1], "All " .. pr[1] .. " writ materials (one of each)", flat })
+  end
   return out
 end
 

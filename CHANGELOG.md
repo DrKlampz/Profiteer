@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.62
+
+- Shopping lists: "Writ materials" (per profession, plus one list per crafting writ item: everything you buy to craft it, with a one-of-each list for the whole profession) and "Buy crates and writs" (all Waylaid Crates, all Craftsman's Writs). The old all-writs list moved there.
+
 ## 0.12.61
 
 - Ready-made shopping lists are now complete: every material any recipe needs (including this server's new materials, grinding stones, dyes, blasting powder and so on) is sorted into herbs and alchemy, ores and bars, cloth and leather, gems, enchanting and fish and cooking. New lists: "Engineering parts and explosives" and "Other crafting materials".
