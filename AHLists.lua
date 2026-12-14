@@ -226,6 +226,12 @@ function Lists.Open(anchor, onPick)
     menu.filter:SetScript("OnTextChanged", function(self, user) if user then Lists.Fill() end end)
     menu.foot = H.Text(menu, "GameFontDisableSmall") menu.foot:SetPoint("BOTTOMLEFT", 10, 6)
     menu.foot:SetText("Right-click one of yours to delete it.")
+    menu.offset = 0
+    menu:EnableMouseWheel(true)
+    menu:SetScript("OnMouseWheel", function(self, delta)
+      self.offset = math.max(0, (self.offset or 0) - delta * 3)
+      Lists.Fill()
+    end)
     menu:Hide()
   end
   menu.onPick = onPick
@@ -235,6 +241,7 @@ function Lists.Open(anchor, onPick)
   menu:ClearAllPoints()
   menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
   menu.filter:SetText("")
+  menu.offset = 0
   Lists.Fill()
   catcher:Show()
   menu:Show()
@@ -297,8 +304,15 @@ function Lists.Fill()
     flat[#flat + 1] = { header = true, title = g.title, count = #g.items, fold = fold }
     if not fold then for _, it in ipairs(g.items) do flat[#flat + 1] = it end end
   end
-  for i = 1, math.max(#flat, #menu.rows) do
-    local it, r = flat[i], Row(i)
+  -- the menu shows at most MAXROWS lines and scrolls with the mouse wheel, so a long list of groups never grows it off the screen
+  local MAXROWS = 22
+  local maxOff = math.max(0, #flat - MAXROWS)
+  menu.offset = math.min(math.max(0, menu.offset or 0), maxOff)
+  local off = menu.offset
+  menu.foot:SetText(maxOff > 0 and "Scroll with the mouse wheel for more. Right-click one of yours to delete it." or "Right-click one of yours to delete it.")
+  for i = 1, math.max(math.min(#flat, MAXROWS), #menu.rows) do
+    local it, r = flat[off + i], Row(i)
+    if i > MAXROWS then it = nil end
     if it and it.header then
       r.fs:SetText(("|cffffd100%s %s|r |cff888888(%d)|r"):format(it.fold and "+" or "-", it.title, it.count))
       r:SetScript("OnClick", function() collapsed[it.title] = not it.fold Lists.Fill() end)
@@ -319,7 +333,7 @@ function Lists.Fill()
       r:Hide()
     end
   end
-  menu:SetHeight(30 + math.max(1, #flat) * 20 + 22)
+  menu:SetHeight(30 + math.max(1, math.min(#flat, MAXROWS)) * 20 + 22)
 end
 
 ------------------------------------------------------------------------

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.63
+
+- The shopping Lists menu no longer grows off the screen: it shows 22 lines and scrolls with the mouse wheel.
+
 ## 0.12.62
 
 - Shopping lists: "Writ materials" (per profession, plus one list per crafting writ item: everything you buy to craft it, with a one-of-each list for the whole profession) and "Buy crates and writs" (all Waylaid Crates, all Craftsman's Writs). The old all-writs list moved there.
