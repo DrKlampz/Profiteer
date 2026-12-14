@@ -54,6 +54,55 @@ local function ItemClass(id)
   if ok then return classID, subID end
 end
 
+-- trade goods the recipes need that the ready-made lists above do not name (new items of this server, grinding stones,
+-- blasting powder, ...): sorted into the lists by what the game says each item is
+local DYN_GROUPS = {
+  ["Herbs and alchemy"] = function(cls, sub, profs) return sub == 9 or (profs.Alchemy and sub ~= 5 and sub ~= 6 and sub ~= 7 and sub ~= 12 and sub ~= 8) end,
+  ["Ores, stone and bars"] = function(cls, sub) return sub == 7 end,
+  ["Cloth, leather and hides"] = function(cls, sub) return sub == 5 or sub == 6 end,
+  ["Gems"] = function(cls, sub) return cls == 3 or sub == 4 end,
+  ["Enchanting materials"] = function(cls, sub) return sub == 12 end,
+  ["Fish and cooking"] = function(cls, sub, profs) return sub == 8 or (profs.Cooking and (sub == 11 or sub == 0 or cls == 5 or sub == 9)) end,
+  ["Engineering parts and explosives"] = function(cls, sub) return sub == 1 or sub == 2 or sub == 3 end,
+}
+local dynCache, dynCount
+local function Dynamic()
+  local data = CP.ReagentData
+  if not data then return {} end
+  local fn = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+  if not fn then return {} end
+  local profsOf = {}
+  for prof, ids in pairs(data) do for _, id in ipairs(ids) do profsOf[id] = profsOf[id] or {} profsOf[id][prof] = true end end
+  local out, n = {}, 0
+  local seenAny = {}
+  for id, profs in pairs(profsOf) do
+    local ok, _, _, _, _, _, cls, sub = pcall(fn, id)
+    if ok and cls then
+      n = n + 1
+      if cls == 7 or cls == 3 or (cls == 5 and profs.Cooking) then
+        local placed
+        for title, test in pairs(DYN_GROUPS) do
+          if test(cls, sub, profs) then out[title] = out[title] or {} out[title][#out[title] + 1] = id placed = true end
+        end
+        if not placed then out["Other crafting materials"] = out["Other crafting materials"] or {} table.insert(out["Other crafting materials"], id) end
+      end
+    end
+  end
+  for _, l in pairs(out) do table.sort(l) end
+  return out
+end
+local function DynIds(title)
+  if not dynCache or dynCount == nil then dynCache = Dynamic() dynCount = 1 end
+  return dynCache[title]
+end
+local function Merge(base, extra)
+  if not extra then return base end
+  local seen, out = {}, {}
+  for _, id in ipairs(base) do if not seen[id] then seen[id] = true out[#out + 1] = id end end
+  for _, id in ipairs(extra) do if not seen[id] then seen[id] = true out[#out + 1] = id end end
+  return out
+end
+
 local function Consumables()
   local total = 0
   for _, profs in pairs(CP.db and CP.db.recipes or {}) do
@@ -214,7 +263,12 @@ function Lists.Fill()
   for n in pairs(Mine()) do names[#names + 1] = n end
   table.sort(names, function(a, b) return a:lower() < b:lower() end)
   for _, n in ipairs(names) do if match(n) then local g = group("Your lists") g.items[#g.items + 1] = { name = n, label = n, kind = "mine", entries = Mine()[n] } end end
-  for _, b in ipairs(BUILTIN) do if match(b[1]) then local g = group("Ready-made") g.items[#g.items + 1] = { name = b[1], label = b[1], kind = "built", entries = Entries(b[2]) } end end
+  dynCache = nil
+  for _, b in ipairs(BUILTIN) do if match(b[1]) then local g = group("Ready-made") g.items[#g.items + 1] = { name = b[1], label = b[1], kind = "built", entries = Entries(Merge(b[2], DynIds(b[1]))) } end end
+  for _, title in ipairs({ "Engineering parts and explosives", "Other crafting materials" }) do
+    local ids = DynIds(title)
+    if ids and match(title) then local g = group("Ready-made") g.items[#g.items + 1] = { name = title, label = title, kind = "built", entries = Entries(ids) } end
+  end
   if CP.Crates and CP.Crates.ShoppingLists then
     for _, b in ipairs(CP.Crates.ShoppingLists()) do
       if match(b[2]) or match(b[1]) then

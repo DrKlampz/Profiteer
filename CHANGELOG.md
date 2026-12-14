@@ -2,6 +2,7 @@
 
 ## 0.12.61
 
+- Ready-made shopping lists are now complete: every material any recipe needs (including this server's new materials, grinding stones, dyes, blasting powder and so on) is sorted into herbs and alchemy, ores and bars, cloth and leather, gems, enchanting and fish and cooking. New lists: "Engineering parts and explosives" and "Other crafting materials".
 - New shopping lists (Lists menu): "Waylaid Crates" (all crate materials per level range, and one list per crate with the amounts it takes) and "Crafting writs" (every Craftsman's Writ).
 - Every time the auction house opens, Profiteer now tries a full scan on its own. If a full scan is not allowed yet or gets no answer, it prices just your starred crafts (and their materials) item by item instead. Turn it off in the options.
 
