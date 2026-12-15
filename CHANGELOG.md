@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.64
+
+- New: Update check: each addon now tells you in chat, once, when a newer version is out. Players running it share their version with guildmates and group members, and anyone with an older copy is told. Nothing is sent to any website.
+
 ## 0.12.63
 
 - The shopping Lists menu no longer grows off the screen: it shows 22 lines and scrolls with the mouse wheel.

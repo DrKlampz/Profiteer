@@ -48,3 +48,4 @@ Disenchant.lua
 Opens.lua
 Minimap.lua
 Probe.lua
+VersionCheck.lua
