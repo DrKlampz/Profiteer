@@ -715,19 +715,6 @@ function UI.Create()
   live:SetScript("OnLeave", function() GameTooltip:Hide() end)
   CP.Live.button = live
 
-  local crates = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-  crates:SetSize(100, 24)
-  crates:SetPoint("RIGHT", live, "LEFT", -6, 0)
-  crates:SetText("Crates")
-  crates:SetScript("OnClick", function() if CP.Crates then CP.Crates.Toggle() end end)
-  crates:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:AddLine("Waylaid Crates", 1, 0.82, 0)
-    GameTooltip:AddLine("Every crate, the trade goods that fill it, how many you hold and what they cost.", 1, 1, 1, true)
-    GameTooltip:Show()
-  end)
-  crates:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
   local cb = CreateFrame("CheckButton", "ProfiteerOnlyCraftable", f, "UICheckButtonTemplate")
   cb:SetPoint("LEFT", refresh, "RIGHT", 16, 0)
   local cbText = _G["ProfiteerOnlyCraftableText"] or cb.Text
@@ -785,7 +772,7 @@ function UI.Create()
   UI.status = status
 
   -- everything that belongs to the Crafts tab, so the Ledger tab can hide it
-  UI.craftWidgets = { slider, crates, scan, refresh, live, cb, cb2, cb3, shopTop, shopTracked, search }
+  UI.craftWidgets = { slider, scan, refresh, live, cb, cb2, cb3, shopTop, shopTracked, search }
   for _, h in ipairs(headers) do UI.craftWidgets[#UI.craftWidgets + 1] = h end
   CP.Ledger.BuildPanel(f, PaneW(), BASE_H - 48 - 52)
   UI.panes = {}
