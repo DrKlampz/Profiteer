@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.66
+
+- Fixed: the shared Welcome and What's new windows now wear the same look as every other window (faction colors, crest, close button) instead of a plain dark box. They are also listed with the other windows in the look options.
+
 ## 0.12.65
 
 - Removed the Crates button from the Crafts page. The Waylaid Crates window is still reachable from the minimap button (Alt+Shift-click) and the window list in the look options.
