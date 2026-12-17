@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.68
+
+- Fixed: the price check on the Cancelling tab (0.12.67) sat waiting because live prices pause on any tab but Crafts. It now runs on the Cancelling tab, so "Lowest now" really updates.
+
 ## 0.12.67
 
 - Fixed: on the Cancelling tab the "Lowest" price came from your last full scan and never changed, so an auction could show as undercut by a price that was long gone. Opening the tab and pressing Refresh now look up the current prices of your listed items first and redraw with them. The column is now called "Lowest now".

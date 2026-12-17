@@ -131,11 +131,11 @@ Next = function()
     return
   end
   -- the game answers one search at a time, so a run must not fire searches while another tab (Shopping, Selling,
-  -- Cancelling) is using the search results on screen: it waits here and carries on when you are back on Crafts
+  -- Cancelling is fine: it only reads your own auctions) is using the search results on screen: it waits here and carries on when you are back on Crafts
   do
     local at = CP.AHTab
     local view = at and at.Current and at.Current()
-    if view and view ~= "crafts" and view ~= "ledger" then
+    if view and view ~= "crafts" and view ~= "ledger" and view ~= "cancelling" then
       Status("Live prices paused while you use another tab. It carries on when you go back to Crafts.")
       if not L.pauseTimer then
         L.pauseTimer = true
