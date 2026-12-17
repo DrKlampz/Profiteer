@@ -110,11 +110,11 @@ function C.Draw()
     listed = listed + v
     if a.status == "undercut" then underVal = underVal + v end
   end
-  W.count:SetText(total .. " active auctions in " .. #auctions .. " groups, " .. under .. " groups undercut (compared with your last scan).   Listed value: |cffffd100"
+  W.count:SetText(total .. " active auctions in " .. #auctions .. " groups, " .. under .. " groups undercut (compared with the lowest price just checked).   Listed value: |cffffd100"
     .. H.Money(math.floor(listed + 0.5)) .. "|r, of which undercut: |cffff6040" .. H.Money(math.floor(underVal + 0.5)) .. "|r")
 end
 
-function C.Refresh()
+function C.Refresh(auto)
   if not (C_AuctionHouse and H.IsOpen()) then SetStatus("Open the auction house first.") return end
   if C_AuctionHouse.QueryOwnedAuctions then
     local sorts = { { sortOrder = Enum.AuctionHouseSortOrder.Price, reverseSort = false } }
@@ -122,6 +122,22 @@ function C.Refresh()
   end
   Read()
   C.Draw()
+  -- the "lowest" column came from the last scan, so look the items up again right now and redraw with the fresh prices
+  local L = CP.Live
+  if L and L.Start and not L.running and #auctions > 0 and not (auto and L.last and time() - (L.last.time or 0) < 60) then
+    local ids, seen = {}, {}
+    for _, g in ipairs(auctions) do
+      if g.id and not seen[g.id] then seen[g.id] = true ids[#ids + 1] = g.id end
+    end
+    SetStatus("Checking current prices...")
+    L.onDone = function()
+      if not (pane and pane:IsShown()) then return end
+      Read()
+      C.Draw()
+      SetStatus("Prices checked just now.")
+    end
+    L.Start(ids)
+  end
 end
 
 local function CancelOne(a)
@@ -136,7 +152,7 @@ end
 local COLS = {
   { key = "qty",    label = "Qty",            w = 50,  j = "RIGHT" },
   { key = "mine",   label = "Your price each", w = 105, j = "RIGHT" },
-  { key = "low",    label = "Lowest (scan)",  w = 100, j = "RIGHT" },
+  { key = "low",    label = "Lowest now",  w = 100, j = "RIGHT" },
   { key = "gap",    label = "You are over by", w = 120, j = "RIGHT" },
   { key = "relist", label = "Undercut price", w = 100, j = "RIGHT" },
   { key = "total",  label = "Total value",    w = 110, j = "RIGHT" },
@@ -297,8 +313,8 @@ function C.Build(parent, w, h)
   end)
   local refresh = H.Button(pane, "Refresh", 80, 24)
   refresh:SetPoint("RIGHT", W.next, "LEFT", -6, 0)
-  refresh:SetScript("OnClick", C.Refresh)
-  pane:SetScript("OnShow", C.Refresh)
+  refresh:SetScript("OnClick", function() C.Refresh() end)
+  pane:SetScript("OnShow", function() C.Refresh(true) end)
   C.Resize(w, h)
   return pane
 end

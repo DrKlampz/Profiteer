@@ -27,6 +27,8 @@ local function Finish(msg)
   -- redraw first: the redraw rewrites the status line under the list, so the result has to be written after it
   CP:Refresh()
   Status(msg)
+  -- whoever asked for this run (the Cancelling pane) gets told it finished, once
+  if L.onDone then local f = L.onDone L.onDone = nil pcall(f) end
 end
 
 -- turn search results into the same entry the scanner stores

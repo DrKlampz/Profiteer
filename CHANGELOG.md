@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.67
+
+- Fixed: on the Cancelling tab the "Lowest" price came from your last full scan and never changed, so an auction could show as undercut by a price that was long gone. Opening the tab and pressing Refresh now look up the current prices of your listed items first and redraw with them. The column is now called "Lowest now".
+
 ## 0.12.66
 
 - Fixed: the shared Welcome and What's new windows now wear the same look as every other window (faction colors, crest, close button) instead of a plain dark box. They are also listed with the other windows in the look options.
