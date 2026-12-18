@@ -235,6 +235,17 @@ local function Embed()
       -- so the content fills it exactly with no dead space
       local rw, rh = host:GetWidth() or 0, host:GetHeight() or 0
       local settled = rw >= wantW - 40 and rh >= wantH * 0.6
+      if settled and not AHTab.centered and not InCombatLockdown() then
+        -- the window was widened from its left edge, so it ended up pushed to the right: put it back in the middle of the screen once per opening
+        AHTab.centered = true
+        local aw, top = AH:GetWidth() or 0, AH:GetTop()
+        local es, us = AH:GetEffectiveScale(), UIParent:GetEffectiveScale()
+        if aw > 0 and top and es and us and es > 0 then
+          local left = (UIParent:GetWidth() * us / es - aw) / 2
+          if left < 0 then left = 0 end
+          pcall(function() AH:ClearAllPoints() AH:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left * es / us, top * es / us) end)
+        end
+      end
       if settled then AHTab.refitTries = 0
       else
         AHTab.refitTries = (AHTab.refitTries or 0) + 1
@@ -512,7 +523,7 @@ local function Create()
     end)
   end
   CP.After(0.2, PlaceTabs)
-  AuctionHouseFrame:HookScript("OnShow", function() CP.After(0.2, PlaceTabs) end)
+  AuctionHouseFrame:HookScript("OnShow", function() AHTab.centered = false CP.After(0.2, PlaceTabs) end)
   AuctionHouseFrame:HookScript("OnSizeChanged", function() CP.After(0.1, PlaceTabs) end)
   for _, bt in ipairs(Blizz()) do
     if bt then

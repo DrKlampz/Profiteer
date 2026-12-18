@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.70
+
+- Fixed: the Auction House window was off-center once Profiteer widened it (it grew to the right and left a wide gap on one side). It is now centered on the screen each time you open the Auction House. If you move it yourself it stays where you put it until you reopen it.
+
 ## 0.12.69
 
 - Faster scans: the scan now reads auctions about three times faster by default, and starts reading about 4 seconds sooner once the server's list has arrived. New option "Scan speed" (Smooth, Fast, Fastest) in the options window. The wait for the server itself cannot be shortened, and the game still limits full scans to one every couple of hours.
