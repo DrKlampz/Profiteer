@@ -433,6 +433,10 @@ local function PlaceTabs()
   local right, nativeRight = AH and AH:GetRight(), lastNative and lastNative:GetRight()
   if not (right and nativeRight) then return end
   local gap, inset = 3, 4
+  -- the game's own tabs start a little way in from the window's left edge: leave the same space at the right end, so the row is centered under the window
+  local firstNative = nativeTabs[1]
+  local left, nativeLeft = AH and AH:GetLeft(), firstNative and firstNative.GetLeft and firstNative:GetLeft()
+  if left and nativeLeft and nativeLeft - left > inset then inset = math.floor(nativeLeft - left) end
   local width = math.floor((right - nativeRight - 6 - inset - gap * (#KEYS - 1)) / #KEYS)
   if width < 1 then return end
   local previous = lastNative

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.71
+
+- Fixed: the row of Profiteer tabs under the Auction House ran almost to the window's right edge while the game's own tabs start well in from the left, so the whole row looked pushed to one side. The row now leaves the same space at the right end as at the left.
+
 ## 0.12.70
 
 - Fixed: "Buy up to" and "Profit if bought" assumed you could sell every craft at today's lowest price, however many that was (1,349 crafts of heavy shot is days of the whole market's sales). They now stop at what the market sells in 2 days (from the sales Profiteer has recorded), so the profit is a number you can actually reach. Orange means the market, not the price, set the limit. New option "Plan to sell within" (1 day, 2 days, 3 days, a week, no limit). Items without recorded sales are not limited.
