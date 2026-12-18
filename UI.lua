@@ -80,7 +80,7 @@ local COLHELP = {
   listed = "Units listed on the auction house (items, not listings).",
   perday = "Estimated items sold per day, from listings that disappear between scans. Counts items, so busy stackable goods read high.",
   make = "How many crafts the characters who know the recipe can make right now from their bags and bank.",
-  depth = "How many crafts are worth making before the materials' prices climb past what the result sells for, or before the result would take longer to sell than the "Plan to sell within" option allows (orange). This count includes crafts you can already make from materials you hold: the grey \"(20 held)\" says how many of them that is. Initial investment is only the gold for the rest.",
+  depth = "How many crafts are worth making before the materials' prices climb past what the result sells for, or before the result would take longer to sell than the \"Plan to sell within\" option allows (orange). This count includes crafts you can already make from materials you hold: the grey \"(20 held)\" says how many of them that is. Initial investment is only the gold for the rest.",
   depthcost = "The gold you spend up front to buy the materials for that many crafts (what you do not already hold). Profit if bought is what you earn on top of it.",
   depthprofit = "The total profit if you buy up to that many crafts' worth of materials, make them all and sell at the price used.",
 }
