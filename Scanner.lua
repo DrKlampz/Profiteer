@@ -42,6 +42,7 @@ CP.Scanner = S
 -- tracking (see History.lua).
 
 local CHUNK = 600            -- most auctions read in one frame
+local SPEED_MS = { smooth = 5, fast = 14, fastest = 30 }   -- milliseconds of each frame spent reading, by the "Scan speed" option
 local SCAN_BUDGET_MS = 5       -- milliseconds of each frame spent reading auctions
 local WAIT_LIMIT = 240        -- seconds to wait for the server's reply
 local COOLDOWN = 2 * 3600    -- this server refuses repeat full scans for well over 15 min (observed: >86 min, <7.7 h)
@@ -431,7 +432,7 @@ local function Tick(elapsed)
     end
     -- the reply event can be missed or never sent: also look for the data itself every couple of seconds
     st.poll = (st.poll or 0) + elapsed
-    if st.poll > 2 then
+    if st.poll > 1 then
       st.poll = 0
       local okn, num = pcall(C_AuctionHouse.GetNumReplicateItems)
       -- the list fills in gradually: only start once the count has stopped growing (same on 3 checks in a row)
@@ -440,7 +441,9 @@ local function Tick(elapsed)
         st.lastNum = num
         local prev = (CP.db and CP.db.lastN) or 0
         local tooSmall = num < prev * 0.5 and st.t < PARTIAL_WAIT      -- a first slice, not the whole list: keep waiting
-        if st.steady >= 2 and not tooSmall then
+        -- about as many as last time, unchanged for a second: that is the whole list, no need to wait for a third check
+        local looksFull = prev > 0 and num >= prev * 0.9 and st.steady >= 1
+        if (st.steady >= 2 or looksFull) and not tooSmall then
           if CP.db then CP.db.lastReplyAt = time() CP.db.polledReply = true end
           st.state = "processing" st.n = num st.pi = 0 st.waited = st.t
           return
@@ -459,7 +462,8 @@ local function Tick(elapsed)
     st.readT = (st.readT or 0) + elapsed
     -- read auctions until this frame's time budget is used (a fixed 600 per frame dropped the frame rate to about 20 on a big
     -- auction house); the scan takes a little longer, but the game stays smooth while it reads
-    local budget = (CP.db and CP.db.settings and CP.db.settings.scanBudgetMs) or SCAN_BUDGET_MS
+    local sset = CP.db and CP.db.settings
+    local budget = (sset and sset.scanBudgetMs) or SPEED_MS[(sset and sset.scanSpeed) or "fast"] or SCAN_BUDGET_MS
     local t0 = debugprofilestop and debugprofilestop() or nil
     local i, stop = st.pi, st.n - 1
     while i <= stop do

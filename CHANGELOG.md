@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.69
+
+- Faster scans: the scan now reads auctions about three times faster by default, and starts reading about 4 seconds sooner once the server's list has arrived. New option "Scan speed" (Smooth, Fast, Fastest) in the options window. The wait for the server itself cannot be shortened, and the game still limits full scans to one every couple of hours.
+
 ## 0.12.68
 
 - Fixed: the price check on the Cancelling tab (0.12.67) sat waiting because live prices pause on any tab but Crafts. It now runs on the Cancelling tab, so "Lowest now" really updates.
