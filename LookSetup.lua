@@ -19,6 +19,8 @@ local function Options()
                 { 30, "30% back" }, { 50, "50% back" }, { 100, "Double my money" } }, redo),
             L.Choice("Scan speed (reading the auction list)", st, "scanSpeed", { { "smooth", "Smooth (slowest, no stutter)" }, { "fast", "Fast (default)" },
                 { "fastest", "Fastest (game may stutter while reading)" } }),
+            L.Choice("Plan to sell within", st, "sellDays", { { 1, "1 day of sales" }, { 2, "2 days of sales (default)" }, { 3, "3 days" }, { 7, "A week" },
+                { 0, "No limit" } }, redo),
             L.Slider("Hide outputs with fewer listed than", st, "minListed", 1, 20, 1, nil, redo),
             L.Slider("Hide crafts that sell fewer than (per day)", st, "minSales", 0, 20, 1, nil, redo),
             L.Koff("Only crafts I have the materials for", st, "craftableOnly", redo),

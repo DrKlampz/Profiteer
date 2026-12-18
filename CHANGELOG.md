@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.70
+
+- Fixed: "Buy up to" and "Profit if bought" assumed you could sell every craft at today's lowest price, however many that was (1,349 crafts of heavy shot is days of the whole market's sales). They now stop at what the market sells in 2 days (from the sales Profiteer has recorded), so the profit is a number you can actually reach. Orange means the market, not the price, set the limit. New option "Plan to sell within" (1 day, 2 days, 3 days, a week, no limit). Items without recorded sales are not limited.
+
 ## 0.12.69
 
 - Faster scans: the scan now reads auctions about three times faster by default, and starts reading about 4 seconds sooner once the server's list has arrived. New option "Scan speed" (Smooth, Fast, Fastest) in the options window. The wait for the server itself cannot be shortened, and the game still limits full scans to one every couple of hours.

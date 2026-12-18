@@ -266,7 +266,7 @@ end
 -- How far can you keep buying the raw materials for a craft before it stops paying?
 -- Walks each material up the AH price ladder one craft at a time; the craft stops when the next one's
 -- materials cost more than it sells for (less your minimum profit). Materials a vendor sells never run out.
--- Returns { crafts, free (crafts made from materials you already hold), profit, cost, mats = { {id, units, worst} }, reason = "price"|"supply"|"gold"|"cap", limiter } or nil.
+-- Returns { crafts, free (crafts made from materials you already hold), profit, cost, mats = { {id, units, worst} }, reason = "price"|"supply"|"gold"|"demand"|"cap", limiter } or nil.
 function CP:BuyDepth(g, budget, maxCrafts)
   if not g or g.unpriced or not g.revenue then return nil end
   local minProfit = self.db.settings.minProfit or 0
@@ -299,6 +299,11 @@ function CP:BuyDepth(g, budget, maxCrafts)
     end
   end
   local res = { crafts = 0, profit = 0, cost = 0, free = 0, mats = slots, reason = "cap" }
+  -- the market only buys so much: do not count crafts whose output would take longer than "Plan to sell within" to sell
+  local days = self.db.settings.sellDays
+  if days == nil then days = 2 end
+  local demandCap
+  if days > 0 and g.perDay and g.perDay > 0 then demandCap = math.max(1, math.floor(g.perDay * days / math.max(1, g.yield or 1))) end
   local function take(slot)
     -- take one unit, returns its price or nil when the AH has no more
     if slot.owned > 0 then slot.owned = slot.owned - 1 return 0 end
@@ -316,6 +321,7 @@ function CP:BuyDepth(g, budget, maxCrafts)
     return p
   end
   for _ = 1, maxCrafts or 2000 do
+    if demandCap and res.crafts >= demandCap then res.reason = "demand" break end
     local before = {}
     for i, sl in ipairs(slots) do before[i] = { sl.units, sl.worst, sl.i, sl.left, sl.frac, sl.owned } end
     local marginal, short = 0, nil
