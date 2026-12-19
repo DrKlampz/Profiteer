@@ -292,7 +292,10 @@ local function AddButton()
   btnDone = true
   local b = CreateFrame("Button", "ProfiteerLevelButton", parent, "UIPanelButtonTemplate")
   b:SetSize(80, 20)
-  b:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -60, -30)
+  -- up in the empty left end of the title bar, above everything else on the window (the skill bar sat on top of it before)
+  b:SetPoint("TOPLEFT", parent, "TOPLEFT", 12, -8)
+  b:SetFrameStrata(parent:GetFrameStrata())
+  b:SetFrameLevel((parent:GetFrameLevel() or 1) + 100)
   b:SetText("Level up")
   b:SetScript("OnClick", function() V.Toggle() end)
 end

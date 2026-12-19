@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.76
+
+- Fixed: the Level up button on the profession window was hidden behind the skill bar. It now sits in the left end of the title bar, above everything else on the window.
+
 ## 0.12.75
 
 - Fixed: Profiteer no longer scans twice. It scans the whole auction house once when you open it and then stops; the automatic Live prices pass and the starred-crafts fallback no longer run after a full scan from the last 15 minutes.

@@ -2,6 +2,7 @@
 local C = _G.AddonChangelog or {}
 _G.AddonChangelog = C
 C["Profiteer"] = {
+    { v = "0.12.76", "Fixed: the Level up button on the profession window was hidden behind the skill bar. It now sits in the left end of the title bar, above everything else on the window." },
     { v = "0.12.75", "Fixed: Profiteer no longer scans twice. It scans the whole auction house once when you open it and then stops; the automatic Live prices pass and the starred-crafts fallback no longer run after a full scan from the last 15 minutes." },
     { v = "0.12.74", "New: a crafted item's tooltip now lists which of your characters already hold all the materials for it (bags and bank), how many crafts they could do, and whether each one knows the recipe." },
     { v = "0.12.73", "Fixed: five Craftsman's Writs (Elixir of Ogre's Strength, Potion of Demonslaying, Pearl-Handled Dagger, Gyromatic Micro-Adjuster, Gnomish Alarm-O-Bot) had no materials listed, so they were missing from the shopping lists. They now list what they need." },
@@ -13,5 +14,4 @@ C["Profiteer"] = {
     { v = "0.12.67", "Fixed: on the Cancelling tab the \"Lowest\" price came from your last full scan and never changed, so an auction could show as undercut by a price that was long gone. Opening the tab and pressing Refresh now look up the current prices of your listed items first and redraw with them. The column is now called \"Lowest now\"." },
     { v = "0.12.66", "Fixed: the shared Welcome and What's new windows now wear the same look as every other window (faction colors, crest, close button) instead of a plain dark box. They are also listed with the other windows in the look options." },
     { v = "0.12.65", "Removed the Crates button from the Crafts page. The Waylaid Crates window is still reachable from the minimap button (Alt+Shift-click) and the window list in the look options." },
-    { v = "0.12.64", "New: Update check: each addon now tells you in chat, once, when a newer version is out. Players running it share their version with guildmates and group members, and anyone with an older copy is told. Nothing is sent to any website." },
 }
