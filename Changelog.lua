@@ -2,7 +2,7 @@
 local C = _G.AddonChangelog or {}
 _G.AddonChangelog = C
 C["Profiteer"] = {
-    { v = "0.12.78", "Fixed: the Level up, Waylaid Crates, Plan tracker and report windows now wear the shared look and follow its sync setting. They were stuck with their own plain dark panel." },
+    { v = "0.12.78", "Fixed: the Level up, Waylaid Crates, Plan tracker and report windows now wear the shared look and follow its sync setting. They were stuck with their own plain dark panel.", "Fix: \"Buy up to\", \"Initial investment\" and \"Profit if bought\" no longer treat materials you hold as free. They now count at what they would sell for on the AH, so a craft that is worth less than its own bars (like Silver Contact from held Silver Bars) is no longer suggested." },
     { v = "0.12.77", "New: a crafted item's tooltip now shows the profit per craft two more ways: if every material is bought as it is (from the AH or a vendor, no making the middle steps yourself), and if you gather the materials yourself (free, except anything only a vendor sells)." },
     { v = "0.12.76", "Fixed: the Level up button on the profession window was hidden behind the skill bar. It now sits in the left end of the title bar, above everything else on the window." },
     { v = "0.12.75", "Fixed: Profiteer no longer scans twice. It scans the whole auction house once when you open it and then stops; the automatic Live prices pass and the starred-crafts fallback no longer run after a full scan from the last 15 minutes." },

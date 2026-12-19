@@ -304,9 +304,16 @@ function CP:BuyDepth(g, budget, maxCrafts)
   if days == nil then days = 2 end
   local demandCap
   if days > 0 and g.perDay and g.perDay > 0 then demandCap = math.max(1, math.floor(g.perDay * days / math.max(1, g.yield or 1))) end
+  local cutRate = tonumber(self.db.settings.ahCut) or 0.05
+  local oppNow = 0                        -- what the held materials used in this craft would have sold for
   local function take(slot)
     -- take one unit, returns its price or nil when the AH has no more
-    if slot.owned > 0 then slot.owned = slot.owned - 1 return 0 end
+    if slot.owned > 0 then
+      slot.owned = slot.owned - 1
+      local first = slot.ladder and slot.ladder[1] and slot.ladder[1][1]
+      if first then oppNow = oppNow + first * (1 - cutRate) end
+      return 0
+    end
     if slot.flat then slot.units = slot.units + 1 slot.worst = slot.flat return slot.flat end
     while slot.left <= 0 do
       slot.i = slot.i + 1
@@ -325,6 +332,7 @@ function CP:BuyDepth(g, budget, maxCrafts)
     local before = {}
     for i, sl in ipairs(slots) do before[i] = { sl.units, sl.worst, sl.i, sl.left, sl.frac, sl.owned } end
     local marginal, short = 0, nil
+    oppNow = 0
     for _, sl in ipairs(slots) do
       sl.frac = sl.frac + sl.count
       local need = math.floor(sl.frac + 1e-9)
@@ -342,8 +350,9 @@ function CP:BuyDepth(g, budget, maxCrafts)
       break
     end
     -- stop when the next craft no longer returns enough on what it costs (owned materials cost nothing, so they always pass)
+    -- materials you hold count at what they would sell for, so a craft worth less than its own bars is not suggested
     local roiShort = marginal > 0 and (g.revenue - marginal) < marginal * minRoi / 100
-    if g.revenue - marginal < minProfit or g.revenue - marginal <= 0 or roiShort then
+    if g.revenue - marginal - oppNow < minProfit or g.revenue - marginal - oppNow <= 0 or roiShort then
       for i, sl in ipairs(slots) do sl.units, sl.worst, sl.i, sl.left, sl.frac, sl.owned = before[i][1], before[i][2], before[i][3], before[i][4], before[i][5], before[i][6] end
       res.reason = "price"
       break
@@ -356,7 +365,7 @@ function CP:BuyDepth(g, budget, maxCrafts)
     res.crafts = res.crafts + 1
     if marginal <= 0 then res.free = res.free + 1 end      -- made entirely from materials you already hold
     res.cost = res.cost + marginal
-    res.profit = res.profit + (g.revenue - marginal)
+    res.profit = res.profit + (g.revenue - marginal - oppNow)
   end
   return res
 end
