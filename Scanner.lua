@@ -37,7 +37,7 @@ CP.Scanner = S
 -- never hitches.
 --
 -- Stored per item: min (lowest unit buyout), ref (median of the lowest 3 unit
--- buyouts, resistant to a single lowball), qty (units listed with a buyout),
+-- buyouts, resistant to a single lowball), max (highest unit buyout), avg (average unit buyout across all the units listed), qty (units listed with a buyout),
 -- n (listing count), time. Recipe items additionally get history + sales
 -- tracking (see History.lua).
 
@@ -193,7 +193,8 @@ local function Finish()
   for id, a in pairs(st.acc) do
     local p = a.prices
     table.sort(p)
-    local entry = { qty = a.qty, n = #p, time = now, min = p[1], ref = (#p >= 3) and p[2] or p[1] }
+    local entry = { qty = a.qty, n = #p, time = now, min = p[1], ref = (#p >= 3) and p[2] or p[1],
+                    max = p[#p], avg = (a.qty > 0 and a.sum) and (math.floor(a.sum / a.qty * 100 + 0.5) / 100) or nil }
     prices[id] = entry
     priced = priced + 1
   end
@@ -264,6 +265,7 @@ local function ProcessAuction(i)
   if not a then a = { prices = {}, qty = 0, sigs = {} }; st.acc[id] = a end
   a.prices[#a.prices + 1] = unit
   a.qty = a.qty + count
+  a.sum = (a.sum or 0) + unit * count
 
   if st.set[id] then
     local sig = count .. "x" .. total

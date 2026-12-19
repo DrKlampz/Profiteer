@@ -16,6 +16,9 @@ local function AddInfo(tip, id)
       -- n counts auctions (stacks); qty counts the items in them. The Crafts window's Listed column is items.
       local listed = (p.n and p.n > 0) and (" |cff888888(" .. p.n .. (p.n == 1 and " listing" or " listings") .. ((p.qty and p.qty > p.n) and (", " .. p.qty .. " items") or "") .. ")|r") or ""
       tip:AddDoubleLine("AH lowest", CP.Money(p.min) .. listed, 1, 1, 1, 1, 1, 1)
+      -- the average and the highest listing; older scans did not keep these, so they show after the next scan
+      if p.avg and (p.n or 0) > 1 then tip:AddDoubleLine("AH average", CP.Money(p.avg), 1, 1, 1, 1, 1, 1) end
+      if p.max and p.max > p.min then tip:AddDoubleLine("AH highest", CP.Money(p.max), 1, 1, 1, 1, 1, 1) end
     else
       tip:AddDoubleLine("AH lowest", "|cff888888none listed|r", 1, 1, 1, 1, 1, 1)
     end

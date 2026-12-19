@@ -39,6 +39,10 @@ local function Store(id, units, listings, totalQty)
   if #units > 0 then
     e.min = units[1]
     e.ref = (#units >= 3) and units[2] or units[1]
+    e.max = units[#units]
+    local sum = 0
+    for _, u in ipairs(units) do sum = sum + u end
+    e.avg = math.floor(sum / #units * 100 + 0.5) / 100
   elseif old and old.vendor then
     return
   end

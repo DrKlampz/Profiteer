@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.72
+
+- New: item tooltips now show the AH average and the AH highest listing next to the lowest. The scan keeps both for every item, so existing items show them after the next scan or live price check.
+
 ## 0.12.71
 
 - Fixed: the row of Profiteer tabs under the Auction House ran almost to the window's right edge while the game's own tabs start well in from the left, so the whole row looked pushed to one side. The row now leaves the same space at the right end as at the left.
