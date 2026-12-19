@@ -2,6 +2,7 @@
 local C = _G.AddonChangelog or {}
 _G.AddonChangelog = C
 C["Profiteer"] = {
+    { v = "0.12.74", "New: a crafted item's tooltip now lists which of your characters already hold all the materials for it (bags and bank), how many crafts they could do, and whether each one knows the recipe." },
     { v = "0.12.73", "Fixed: five Craftsman's Writs (Elixir of Ogre's Strength, Potion of Demonslaying, Pearl-Handled Dagger, Gyromatic Micro-Adjuster, Gnomish Alarm-O-Bot) had no materials listed, so they were missing from the shopping lists. They now list what they need." },
     { v = "0.12.72", "New: item tooltips now show the AH average and the AH highest listing next to the lowest. The scan keeps both for every item, so existing items show them after the next scan or live price check." },
     { v = "0.12.71", "Fixed: the row of Profiteer tabs under the Auction House ran almost to the window's right edge while the game's own tabs start well in from the left, so the whole row looked pushed to one side. The row now leaves the same space at the right end as at the left." },
@@ -13,5 +14,4 @@ C["Profiteer"] = {
     { v = "0.12.65", "Removed the Crates button from the Crafts page. The Waylaid Crates window is still reachable from the minimap button (Alt+Shift-click) and the window list in the look options." },
     { v = "0.12.64", "New: Update check: each addon now tells you in chat, once, when a newer version is out. Players running it share their version with guildmates and group members, and anyone with an older copy is told. Nothing is sent to any website." },
     { v = "0.12.63", "The shopping Lists menu no longer grows off the screen: it shows 22 lines and scrolls with the mouse wheel." },
-    { v = "0.12.62", "Shopping lists: \"Writ materials\" (per profession, plus one list per crafting writ item: everything you buy to craft it, with a one-of-each list for the whole profession) and \"Buy crates and writs\" (all Waylaid Crates, all Craftsman's Writs). The old all-writs list moved there." },
 }

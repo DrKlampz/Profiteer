@@ -77,6 +77,31 @@ function T.Tip(tip, id)
     tip:AddDoubleLine("Nobody has learned it", could and ("could learn: " .. could) or "", 1, 0.5, 0.4, 0.7, 0.7, 0.7)
   end
 
+  -- which of your characters already hold everything it takes (bags and bank, from each one's last scan)
+  do
+    local knows = {}
+    local m = makers[id]
+    for _, ck in ipairs((m and m.known) or {}) do knows[ck] = true end
+    local ready, seen = {}, {}
+    for ck in pairs(d.inventory or {}) do
+      local ok, n = pcall(CP.CanMake, CP, ck, r.reagents)
+      if ok and (n or 0) > 0 then
+        local nm = CP.ShortName and CP.ShortName(ck) or ck
+        if not seen[nm] then
+          seen[nm] = true
+          local mark = ck == CP.charKey and " (you)" or ""
+          local note = knows[ck] and "|cff66ff66knows the recipe|r" or "|cff888888doesn't know the recipe|r"
+          ready[#ready + 1] = { knows[ck] and 0 or 1, ("%s%s: %s, %d craft%s"):format(nm, mark, note, n, n == 1 and "" or "s") }
+        end
+      end
+    end
+    table.sort(ready, function(a, b) if a[1] ~= b[1] then return a[1] < b[1] end return a[2] < b[2] end)
+    if #ready > 0 then
+      tip:AddLine("Has all the materials:", 1, 0.82, 0)
+      for _, x in ipairs(ready) do tip:AddLine("  " .. x[2], 1, 1, 1) end
+    end
+  end
+
   local total, complete = 0, true
   for _, rg in ipairs(r.reagents) do
     local unit, src, rid = CP:SlotCost(rg)

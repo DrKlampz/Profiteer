@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.74
+
+- New: a crafted item's tooltip now lists which of your characters already hold all the materials for it (bags and bank), how many crafts they could do, and whether each one knows the recipe.
+
 ## 0.12.73
 
 - Fixed: five Craftsman's Writs (Elixir of Ogre's Strength, Potion of Demonslaying, Pearl-Handled Dagger, Gyromatic Micro-Adjuster, Gnomish Alarm-O-Bot) had no materials listed, so they were missing from the shopping lists. They now list what they need.
