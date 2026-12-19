@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.78
+
+- Fixed: the Level up, Waylaid Crates, Plan tracker and report windows now wear the shared look and follow its sync setting. They were stuck with their own plain dark panel.
+
 ## 0.12.77
 
 - New: a crafted item's tooltip now shows the profit per craft two more ways: if every material is bought as it is (from the AH or a vendor, no making the middle steps yourself), and if you gather the materials yourself (free, except anything only a vendor sells).

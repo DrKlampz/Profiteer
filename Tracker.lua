@@ -297,6 +297,7 @@ local function Create()
   bg:SetPoint("TOPLEFT", 8, -8)
   bg:SetPoint("BOTTOMRIGHT", -8, 8)
   bg:SetColorTexture(0.04, 0.04, 0.06, 0.96)
+  f.bgTex = bg    -- the shared look hides this plain panel when it dresses the window
   f:EnableMouse(true)
   f:SetMovable(true)
   f:RegisterForDrag("LeftButton")
@@ -307,6 +308,7 @@ local function Create()
   local title = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   title:SetPoint("TOP", 0, -16)
   title:SetText("Plan tracker")
+  f.title = title
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -6, -6)
   f.closeBtn = close

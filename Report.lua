@@ -119,6 +119,7 @@ function R.Open(title, lines, hint)
     bg:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -8)
     bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -8, 8)
     bg:SetColorTexture(0.04, 0.04, 0.06, 0.96)
+    f.bgTex = bg    -- the shared look hides this plain panel when it dresses the window
     f:EnableMouse(true)
     f:SetMovable(true)
     f:RegisterForDrag("LeftButton")
@@ -128,6 +129,7 @@ function R.Open(title, lines, hint)
 
     R.title = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     R.title:SetPoint("TOP", 0, -16)
+    f.title = R.title
     R.hint = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     R.hint:SetPoint("TOP", 0, -38)
     local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
