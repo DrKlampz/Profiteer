@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.77
+
+- New: a crafted item's tooltip now shows the profit per craft two more ways: if every material is bought as it is (from the AH or a vendor, no making the middle steps yourself), and if you gather the materials yourself (free, except anything only a vendor sells).
+
 ## 0.12.76
 
 - Fixed: the Level up button on the profession window was hidden behind the skill bar. It now sits in the left end of the title bar, above everything else on the window.

@@ -140,7 +140,23 @@ function T.Tip(tip, id)
     tip:AddDoubleLine("Vendor sells it for", CP.Money(d.vendor[id]), 1, 1, 1, 1, 1, 1)
   end
   if complete and p and p.min then
-    local gain = p.min * (1 - cut) * (r.yield or 1) - total
-    tip:AddDoubleLine("Profit per craft at the AH", CP.Money(gain), 1, 1, 1, 1, 1, 1)
+    local net = p.min * (1 - cut) * (r.yield or 1)
+    tip:AddDoubleLine("Profit per craft at the AH", CP.Money(net - total), 1, 1, 1, 1, 1, 1)
+    -- the same craft with every material bought as it is (no making the middle steps yourself), and with the
+    -- materials gathered yourself (free, except what only a vendor sells)
+    local bought, gathered, okB = 0, 0, true
+    for _, rg in ipairs(r.reagents) do
+      local bu, vu
+      for _, rid in ipairs(rg.ids or { rg.id }) do
+        local c = CP.DirectCost and CP:DirectCost(rid)
+        if c and (not bu or c < bu) then bu = c end
+        local v = d.vendor and d.vendor[rid]
+        if v and (not vu or v < vu) then vu = v end
+      end
+      if bu then bought = bought + bu * rg.count else okB = false end
+      gathered = gathered + (vu or 0) * rg.count
+    end
+    if okB then tip:AddDoubleLine("  Profit if the materials are bought", CP.Money(net - bought), 1, 1, 1, 1, 1, 1) end
+    tip:AddDoubleLine("  Profit if the materials are gathered", CP.Money(net - gathered), 1, 1, 1, 1, 1, 1)
   end
 end

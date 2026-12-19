@@ -2,6 +2,7 @@
 local C = _G.AddonChangelog or {}
 _G.AddonChangelog = C
 C["Profiteer"] = {
+    { v = "0.12.77", "New: a crafted item's tooltip now shows the profit per craft two more ways: if every material is bought as it is (from the AH or a vendor, no making the middle steps yourself), and if you gather the materials yourself (free, except anything only a vendor sells)." },
     { v = "0.12.76", "Fixed: the Level up button on the profession window was hidden behind the skill bar. It now sits in the left end of the title bar, above everything else on the window." },
     { v = "0.12.75", "Fixed: Profiteer no longer scans twice. It scans the whole auction house once when you open it and then stops; the automatic Live prices pass and the starred-crafts fallback no longer run after a full scan from the last 15 minutes." },
     { v = "0.12.74", "New: a crafted item's tooltip now lists which of your characters already hold all the materials for it (bags and bank), how many crafts they could do, and whether each one knows the recipe." },
@@ -13,5 +14,4 @@ C["Profiteer"] = {
     { v = "0.12.68", "Fixed: the price check on the Cancelling tab (0.12.67) sat waiting because live prices pause on any tab but Crafts. It now runs on the Cancelling tab, so \"Lowest now\" really updates." },
     { v = "0.12.67", "Fixed: on the Cancelling tab the \"Lowest\" price came from your last full scan and never changed, so an auction could show as undercut by a price that was long gone. Opening the tab and pressing Refresh now look up the current prices of your listed items first and redraw with them. The column is now called \"Lowest now\"." },
     { v = "0.12.66", "Fixed: the shared Welcome and What's new windows now wear the same look as every other window (faction colors, crest, close button) instead of a plain dark box. They are also listed with the other windows in the look options." },
-    { v = "0.12.65", "Removed the Crates button from the Crafts page. The Waylaid Crates window is still reachable from the minimap button (Alt+Shift-click) and the window list in the look options." },
 }
