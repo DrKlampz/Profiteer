@@ -197,6 +197,11 @@ K.writs = {
 
 -- what each Craftsman's Writ item needs (one craft): name = "item:count,...", and which profession makes it
 K.writMats = {
+  ["Elixir of Ogre's Strength"] = "2449:1,3356:1,3372:1",
+  ["Potion of Demonslaying"] = "8846:1,8845:1,8925:1",
+  ["Pearl-Handled Dagger"] = "2841:6,3466:1,5498:2,3478:2",
+  ["Gyromatic Micro-Adjuster"] = "3859:4",
+  ["Gnomish Alarm-O-Bot"] = "12359:4,15994:2,8170:4,7910:1,7191:1",
   ["Elixir of Wisdom"] = "785:1,2450:2,3371:1",
   ["Lesser Mana Potion"] = "785:1,3820:1,3371:1",
   ["Shadow Protection Potion"] = "3369:1,3356:1,3372:1",

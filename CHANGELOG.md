@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.73
+
+- Fixed: five Craftsman's Writs (Elixir of Ogre's Strength, Potion of Demonslaying, Pearl-Handled Dagger, Gyromatic Micro-Adjuster, Gnomish Alarm-O-Bot) had no materials listed, so they were missing from the shopping lists. They now list what they need.
+
 ## 0.12.72
 
 - New: item tooltips now show the AH average and the AH highest listing next to the lowest. The scan keeps both for every item, so existing items show them after the next scan or live price check.
