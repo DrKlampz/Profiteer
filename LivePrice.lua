@@ -370,6 +370,8 @@ local function AutoTick()
   local view = at and at.Current and at.Current()
   if view ~= "crafts" or L.running then return end
   if CP.Scanner and CP.Scanner.IsRunning and CP.Scanner:IsRunning() then return end
+  -- a full scan just finished (or ran in the last 15 minutes): it already priced everything, so no second pass
+  if time() - ((CP.db and CP.db.lastScan) or 0) < 900 then auto.pending = false return end
   if not H.Ready() or GetTime() < roll.pausedUntil then return end
   local ids = L.VisibleIds()
   if #ids == 0 then return end

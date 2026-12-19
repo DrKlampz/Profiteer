@@ -383,7 +383,8 @@ frame:SetScript("OnEvent", CP.Safe("scanner", function(_, event, ...)
       CP.After(1.5, function()
         if not AHOpen() then return end
         if S.WaitLeft() <= 0 then S:Start(false, true)      -- try the whole auction house; if it fails, the starred crafts follow
-        else S.FavoritePrices() end                         -- tried too recently: just the starred crafts
+        elseif time() - (CP.db.lastScan or 0) >= 900 then S.FavoritePrices()   -- no scan answered recently: price just the starred crafts
+        end                                                  -- (a scan from the last 15 minutes is fresh: nothing more to do)
       end)
     end
   elseif event == "AUCTION_HOUSE_CLOSED" then

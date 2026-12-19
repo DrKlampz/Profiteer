@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.75
+
+- Fixed: Profiteer no longer scans twice. It scans the whole auction house once when you open it and then stops; the automatic Live prices pass and the starred-crafts fallback no longer run after a full scan from the last 15 minutes.
+
 ## 0.12.74
 
 - New: a crafted item's tooltip now lists which of your characters already hold all the materials for it (bags and bank), how many crafts they could do, and whether each one knows the recipe.
