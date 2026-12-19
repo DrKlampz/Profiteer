@@ -383,8 +383,5 @@ local rev = CreateFrame("Frame")
 rev:RegisterEvent("AUCTION_HOUSE_SHOW")
 rev:SetScript("OnEvent", CP.Safe("rolling-start", function()
   CP.After(4, L.RollStart)
-  if CP.db and CP.db.settings.autoLive ~= false then
-    auto.pending, auto.ticks = true, 0
-    CP.After(5, AutoTick)
-  end
+  -- no automatic Live prices pass any more: the full scan starts when the auction house opens, Live prices only runs from its button
 end))

@@ -4,6 +4,7 @@
 
 - Fixed: the Level up, Waylaid Crates, Plan tracker and report windows now wear the shared look and follow its sync setting. They were stuck with their own plain dark panel.
 - Fix: "Buy up to", "Initial investment" and "Profit if bought" no longer treat materials you hold as free. They now count at what they would sell for on the AH, so a craft that is worth less than its own bars (like Silver Contact from held Silver Bars) is no longer suggested.
+- Fix: opening the Crafts tab no longer starts a Live prices scan. The full scan starts when the auction house opens; Live prices now only runs from its button. The "Run Live prices by itself" option is gone.
 
 ## 0.12.77
 
