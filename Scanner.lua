@@ -284,6 +284,14 @@ end
 -- seconds until a full scan may be requested again: ~15 min after a finished scan or an answered request,
 -- and an hour after a request the server never answered: this server refuses repeat scans for much longer than 15 minutes,
 -- and asking again too soon may only prolong that
+-- "manual", "open" (every time the AH opens), or a number of hours. The old on/off checkbox (autoOpenScan) still decides when nothing is chosen.
+function S.ScanMode()
+  local s = CP.db and CP.db.settings or {}
+  local m = s.scanEvery
+  if m == "manual" or m == "open" or tonumber(m) then return m end
+  return (s.autoOpenScan == false) and "manual" or "open"
+end
+
 function S.WaitLeft()
   local d = CP.db or {}
   local now = time()
@@ -379,9 +387,16 @@ frame:SetScript("OnEvent", CP.Safe("scanner", function(_, event, ...)
   if event == "AUCTION_HOUSE_SHOW" then
     ahOpen = true
     -- fully automatic: refresh prices whenever the AH opens and data is stale
-    if CP.db and CP.db.settings.autoOpenScan ~= false then
+    -- "Scan when the auction house opens": by hand (Scan AH button), every time it opens, or when the last scan is 2/4/8/16 hours old
+    local mode = S.ScanMode()
+    if mode ~= "manual" then
       CP.After(1.5, function()
         if not AHOpen() then return end
+        local hours = tonumber(mode)
+        if hours then
+          if time() - (CP.db.lastScan or 0) >= hours * 3600 and S.WaitLeft() <= 0 then S:Start(false, true) end
+          return
+        end
         if S.WaitLeft() <= 0 then S:Start(false, true)      -- try the whole auction house; if it fails, the starred crafts follow
         elseif time() - (CP.db.lastScan or 0) >= 900 then S.FavoritePrices()   -- no scan answered recently: price just the starred crafts
         end                                                  -- (a scan from the last 15 minutes is fresh: nothing more to do)

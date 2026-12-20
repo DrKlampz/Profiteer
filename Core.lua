@@ -613,7 +613,7 @@ local function PrintHelp()
   CP:Print("  /pf minsales <n>     hide crafts estimated to sell fewer than n per day")
   CP:Print("  /pf basis safe|current  price basis for sales (now " .. s.priceBasis .. ")")
   CP:Print("  /pf rolling on|off   keep re-checking prices while the AH is open (now " .. ((s.rollOpt == true) and "on" or "off") .. ")")
-  CP:Print("  /pf autoscan on|off  scan automatically when the AH opens (now " .. (s.autoOpenScan ~= false and "on" or "off") .. ")")
+  CP:Print("  /pf autoscan manual|open|2|4|8|16  when to scan on opening the AH: by hand, every time, or when the last scan is that many hours old (now " .. tostring(CP.Scanner and CP.Scanner.ScanMode and CP.Scanner.ScanMode() or "open") .. ")")
   CP:Print("  /pf unit total|unit  is a scanned buyout the whole stack's price (normal) or per unit? (now " .. s.replicateUnit .. ")")
   CP:Print("  /pf tooltip          toggle AH info on item tooltips")
   CP:Print("  /pf ahopen on|off    open the Profiteer panel automatically with the AH (now " .. (s.ahAutoOpen and "on" or "off") .. ")")
@@ -732,8 +732,9 @@ SlashCmdList["PROFITEER"] = function(msg)
     if arg == "on" or arg == "off" then s.rollOpt = (arg == "on"); CP:Print("Rolling price refresh " .. arg); if s.rollOpt and CP.Live then CP.Live.RollStart() end
     else CP:Print("usage: /pf rolling on|off (now " .. ((s.rollOpt == true) and "on" or "off") .. "; refreshed so far this session: " .. ((CP.Live and CP.Live.roll and CP.Live.roll.count) or 0) .. ")") end
   elseif cmd == "autoscan" then
-    if arg == "on" or arg == "off" then s.autoOpenScan = (arg == "on"); CP:Print("Auto-scan " .. arg)
-    else CP:Print("usage: /pf autoscan on|off") end
+    if arg == "on" then arg = "open" elseif arg == "off" then arg = "manual" end
+    if arg == "manual" or arg == "open" or arg == "2" or arg == "4" or arg == "8" or arg == "16" then s.scanEvery = tonumber(arg) or arg; CP:Print("Auto-scan: " .. arg)
+    else CP:Print("usage: /pf autoscan manual|open|2|4|8|16") end
   elseif cmd == "unit" then
     if arg == "unit" or arg == "total" then s.replicateUnit = arg; CP:Print("Scanned buyout treated as " .. (arg == "unit" and "per unit" or "the stack's total") .. ". Rescan to apply.")
     else CP:Print("usage: /pf unit total|unit (now " .. s.replicateUnit .. ")") end

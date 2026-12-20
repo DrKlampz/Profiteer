@@ -30,7 +30,10 @@ local function Options()
             L.Kon("Limit \"Buy up to\" to the gold I have on this character", st, "limitByGold", function() if CP.UI and CP.UI.Rebuild then CP.UI.Rebuild() end end),
         } },
         { id = "ah", title = "Auction house", open = true, rows = {
-            L.Kon("When the auction house opens: scan everything, or if that is not possible just your starred crafts", st, "autoOpenScan"),
+            (function(r) r.get = function() return CP.Scanner and CP.Scanner.ScanMode and CP.Scanner.ScanMode() or "open" end return r end)(L.Choice("Scan the auction house", st, "scanEvery", { { "manual", "Only when I press Scan AH" }, { "open", "Every time I open it (at most every 15 minutes)" },
+                { 2, "When the last scan is 2 hours old" }, { 4, "When the last scan is 4 hours old" }, { 8, "When the last scan is 8 hours old" },
+                { 16, "When the last scan is 16 hours old" } })),
+            -- (the row above shows the saved choice, or what the old on/off checkbox meant when nothing is saved)
             L.Kon("Keep prices fresh while the auction house is open (re-checks the crafts shown, their materials and your shopping lists, oldest first)", st, "rollOpt", function() if CP.Live and CP.Live.RollStart then CP.Live.RollStart() end end),
             L.Choice("Open the auction house on", st, "ahStartTab", { { "game", "Auction House (the game's own search)" }, { "shopping", "Shopping" },
                 { "cancelling", "Cancelling" }, { "crafts", "Crafts" }, { "ledger", "Ledger" }, { "last", "Whichever tab I used last" } }),
