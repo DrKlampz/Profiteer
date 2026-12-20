@@ -90,6 +90,12 @@ local function ReadItems(key)
   if not id then return end
   local rows = {}
   local units, lst, total = {}, 0, 0
+  local single = false
+  do
+    local fn = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+    local stack = fn and select(8, fn(id))
+    single = type(stack) == "number" and stack <= 1
+  end
   local n = C_AuctionHouse.GetNumItemSearchResults(key) or 0
   for i = 1, n do
     local r = C_AuctionHouse.GetItemSearchResultInfo(key, i)
@@ -97,8 +103,15 @@ local function ReadItems(key)
       local c = r.quantity or 1
       lst = lst + 1
       total = total + c
-      units[#units + 1] = r.buyoutAmount / c
-      rows[#rows + 1] = { r.buyoutAmount / c, c }
+      if single then
+        -- an item that does not stack: the game lists identical auctions as one row, "quantity" is how many auctions
+        -- sit at that price and the buyout is what ONE of them costs (not the price of the whole row)
+        for _ = 1, math.min(3, c) do units[#units + 1] = r.buyoutAmount end
+        rows[#rows + 1] = { r.buyoutAmount, c }
+      else
+        units[#units + 1] = r.buyoutAmount / c
+        rows[#rows + 1] = { r.buyoutAmount / c, c }
+      end
     end
   end
   table.sort(units)
