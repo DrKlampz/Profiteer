@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.80
+
+- Fixed: characters with two-part names (like Dr Flamel) are now handled in the update check, so you are never mistaken for someone else, and the issue report's Discord text shows your whole name.
+
 ## 0.12.79
 
 - Fix: the live "lowest price" for items that do not stack (like Gyromatic Micro-Adjustor) was divided by the number of identical auctions in a row, so it came out far too low. Cancelling, Selling and the crafts list now read it as the price of one item.
