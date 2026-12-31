@@ -101,7 +101,7 @@ function S.SetList(entries, title, ctx)
   list = {}
   sel = 0
   for _, e in ipairs(entries) do
-    list[#list + 1] = { id = e.id, want = e.want, hdr = e.hdr, lvl = e.lvl, cost = e.cost, sub = e.sub }
+    list[#list + 1] = { id = e.id, want = e.want, hdr = e.hdr, lvl = e.lvl, cost = e.cost, sub = e.sub, max = e.max }
     if sel == 0 and not e.hdr then sel = #list end
   end
   if sel == 0 then sel = 1 end
@@ -374,6 +374,42 @@ function S.StepsText(plan)
   return table.concat(lines, "\n")
 end
 
+-- The most one unit of each material can cost before the craft loses money: what the crafted item sells for after the
+-- auction house cut (g.revenue already has it taken off), minus what the other materials cost, shared out over how many
+-- of this material the craft uses. A material that is itself made from raw materials passes its ceiling down to them.
+local function Ceilings(g)
+  local out = {}
+  if not (g and g.revenue and g.reagents) then return out end
+  local unit = {}
+  for i, rg in ipairs(g.reagents) do
+    local c, src, id = CP:SlotCost(rg)
+    if not c then return out end
+    unit[i] = { c = c, id = id or rg.id, count = rg.count or 1, made = src == "made" }
+  end
+  for i, u in ipairs(unit) do
+    local others = 0
+    for j, o in ipairs(unit) do if j ~= i then others = others + o.c * o.count end end
+    local ceil = (g.revenue - others) / u.count
+    if ceil > 0 then
+      out[u.id] = math.floor(ceil)
+      if u.made then
+        local raws = CP:RawMaterials(u.id)
+        for _, raw in ipairs(raws) do
+          local rest = 0
+          for _, o in ipairs(raws) do
+            if o ~= raw then local oc = CP:ReagentCost(o.id) rest = rest + (oc or 0) * o.count end
+          end
+          local rc = (ceil - rest) / raw.count
+          if rc > 0 then out[raw.id] = math.floor(rc) end
+        end
+      end
+    else
+      out[u.id] = 0           -- the other materials alone already cost more than the craft sells for
+    end
+  end
+  return out
+end
+
 local function MatsOf(g)
   -- what to buy for a craft: the AH materials, as many crafts as the gold allows
   local out = {}
@@ -434,6 +470,8 @@ local function MatsOf(g)
       if demand[e.id] then e.want = math.max(1, math.ceil(demand[e.id] - 1e-9)) end
     end
   end
+  local ceil = Ceilings(g)
+  for _, e in ipairs(out) do e.max = ceil[e.id] end
   return out, d
 end
 
@@ -470,17 +508,18 @@ function S.ForList(results, label)
     if crafts < 1 and not budget then crafts = 1 end
     if budget and d and crafts > 0 then budget = budget - d.cost end
     local rows = {}
+    local ceil = Ceilings(g)
     CP:IndexMakers()
     for _, rg in ipairs(crafts > 0 and g.reagents or {}) do
       local _, src, id = CP:SlotCost(rg)
       id = id or rg.id
       if src ~= "vendor" and id then
         local need = (rg.count or 1) * crafts
-        rows[#rows + 1] = { id = id, want = need }
+        rows[#rows + 1] = { id = id, want = need, max = ceil[id] }
         if CP:MakePlan(id) then
           for _, raw in ipairs(CP:RawMaterials(id)) do
             if not CP:VendorBest(raw.id) then
-              rows[#rows + 1] = { id = raw.id, want = math.ceil(raw.count * need - 1e-9), lvl = 1 }
+              rows[#rows + 1] = { id = raw.id, want = math.ceil(raw.count * need - 1e-9), lvl = 1, max = ceil[raw.id] }
             end
           end
         end
@@ -529,6 +568,24 @@ local function BuyClick()
         end
       end)
     else
+      -- warn once when the units about to be bought cost more than the craft can afford
+      if e.max and not e.hdr then
+        local left, over, worst = n, 0, 0
+        for _, x in ipairs(state.results or {}) do
+          if left <= 0 then break end
+          local take = math.min(left, x.qty)
+          if x.price > e.max then over = over + take if x.price > worst then worst = x.price end end
+          left = left - take
+        end
+        local key = e.id .. ":" .. n
+        if over > 0 and state.warned ~= key then
+          state.warned = key
+          local msg = ("%d of these %d cost more than your max of %s each (up to %s). Above that this craft loses money. Click Buy again to go ahead."):format(over, n, H.Money(e.max), H.Money(worst))
+          SetStatus("|cffff6040" .. msg .. "|r")
+          CP:Print(Name(e.id) .. ": " .. msg)
+          return
+        end
+      end
       Cancel()
       local ok, err = pcall(C_AuctionHouse.StartCommoditiesPurchase, e.id, n)
       if not ok then CP.RecordError("start purchase", err) SetStatus("Could not start the purchase.") return end
@@ -538,6 +595,16 @@ local function BuyClick()
   elseif state.kind == "item" then
     local r = state.results[state.pick or 1]
     if not r then SetStatus("Pick a listing first.") return end
+    if e.max and not e.hdr and r.price > e.max then
+      local key = "item:" .. tostring(r.auctionID)
+      if state.warned ~= key then
+        state.warned = key
+        local msg = ("This listing costs %s, over your max of %s. Above that this craft loses money. Click again to buy it anyway."):format(H.Money(r.price), H.Money(e.max))
+        SetStatus("|cffff6040" .. msg .. "|r")
+        CP:Print(Name(e.id) .. ": " .. msg)
+        return
+      end
+    end
     local ok, err = pcall(C_AuctionHouse.PlaceBid, r.auctionID, r.price)
     if not ok then CP.RecordError("buyout", err) SetStatus("Could not buy that listing.") return end
     SetStatus("Buying...")
@@ -704,6 +771,18 @@ function S.Draw()
     W.heroMkt:SetText(scan and scan.ref and ("|cff888888usual price " .. H.Money(scan.ref) .. "|r") or "")
   end
 
+  if W.heroMax then
+    if e.max and not e.hdr then
+      if e.max > 0 then
+        W.heroMax:SetText(("|cffffd100Max buy price %s each|r |cff888888(above it this craft loses money)|r"):format(H.Money(e.max)))
+      else
+        W.heroMax:SetText("|cffff6040No price works: the other materials already cost more than the craft sells for|r")
+      end
+    else
+      W.heroMax:SetText("")
+    end
+  end
+
   W.res.n = #res
   local maxR = math.max(0, #res - W.res.vis)
   if W.res.offset > maxR then W.res.offset = maxR end
@@ -718,6 +797,7 @@ function S.Draw()
       cumQ = cumQ + (x.qty or 0)
       cumC = cumC + (x.qty or 0) * x.price
       r.price:SetText(H.Money(x.price))
+      if e.max and not e.hdr and x.price > e.max then r.price:SetTextColor(1, 0.35, 0.25) else r.price:SetTextColor(1, 1, 1) end
       r.qty:SetText(tostring(x.qty or 1))
       r.cumq:SetText(tostring(cumQ))
       r.cumc:SetText(H.Money(cumC))
@@ -746,7 +826,17 @@ function S.Draw()
     if n == 0 then W.total:SetText("")
     elseif left > 0 then W.total:SetText("|cffff6040Only " .. (n - left) .. " listed|r")
     else
-      W.total:SetText("|cff888888This item:|r " .. H.Money(cost) .. "\n|cff888888for " .. n .. "|r")
+      local overN = 0
+      if e.max then
+        local l2 = n
+        for _, x in ipairs(res) do
+          if l2 <= 0 then break end
+          local take = math.min(l2, x.qty)
+          if x.price > e.max then overN = overN + take end
+          l2 = l2 - take
+        end
+      end
+      W.total:SetText("|cff888888This item:|r " .. H.Money(cost) .. "\n|cff888888for " .. n .. "|r" .. (overN > 0 and ("\n|cffff6040" .. overN .. " over your max|r") or ""))
       local it = list[sel]
       if it then it.estCost, it.estFor = cost, n end
     end
@@ -1091,6 +1181,7 @@ function S.Build(parent, w, h)
   W.heroBar:SetStatusBarColor(0.25, 0.75, 0.3, 0.9)
   local hbBg = W.heroBar:CreateTexture(nil, "BACKGROUND") hbBg:SetAllPoints() hbBg:SetColorTexture(1, 1, 1, 0.12)
   W.heroMkt = H.Text(W.rp, "GameFontHighlightSmall") W.heroMkt:SetPoint("TOPLEFT", W.heroIcon, "BOTTOMLEFT", 0, -6)
+  W.heroMax = H.Text(W.rp, "GameFontHighlightSmall") W.heroMax:SetPoint("TOPLEFT", W.heroMkt, "BOTTOMLEFT", 0, -2)
   W.heroUse = H.Text(W.rp, "GameFontHighlightSmall")
   W.heroUse:SetPoint("TOPRIGHT", -14, -8) W.heroUse:SetWidth(430) W.heroUse:SetJustifyH("LEFT") W.heroUse:SetJustifyV("TOP")
 
