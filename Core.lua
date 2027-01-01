@@ -27,7 +27,7 @@ local DEFAULTS = {
   settings = {
     ahCut = 0.05,          -- AH cut on a sale
     minProfit = 0,         -- copper
-    minRoi = 10,           -- percent: "Buy up to" and the plan stop where the next craft returns less than this
+    minRoi = 20,           -- percent: "Buy up to" and the plan stop where the next craft returns less than this
     minListed = 3,         -- hide outputs with fewer units listed than this (one listing isn't a market)
     craftableOnly = false,
     learnedOnly = true,     -- true hides recipes no character has learned
@@ -463,6 +463,11 @@ f:SetScript("OnEvent", CP.Safe("init", function(_, event, arg1, arg2)
     if (CP.db.schema or 0) < 3 then
       if CP.db.settings.minListed == 1 then CP.db.settings.minListed = 3 end
       CP.db.schema = 3
+    end
+    -- the default for "only advise buying while each craft returns at least" is 20% now; a saved 10% was the old default
+    if not CP.db.settings.roi20 then
+      CP.db.settings.roi20 = true
+      if CP.db.settings.minRoi == 10 then CP.db.settings.minRoi = 20 end
     end
     -- schema 4: earlier versions saved recipe names as item names ("Smelt Copper" for Copper Bar).
     -- Drop the saved names; WarmNames rebuilds them from the game's real item names.

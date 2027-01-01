@@ -1,7 +1,7 @@
 local ADDON_NAME, CP = ...
 -- Window customization (see Look.lua). Opens from the minimap button (Alt-click).
 if not CP.WinLook then return end
-local function Options()
+local function AllSections()
     local L = CP.WinLook
     local st = function() return CP.db.settings end
     local function redo() if CP.UI and CP.UI.Update then CP.UI.Update() end end
@@ -15,8 +15,12 @@ local function Options()
             L.Choice("Scanned buyout means", st, "replicateUnit", { { "total", "The whole stack's price" }, { "unit", "Price per item" } }, redo),
             L.Choice("Hide crafts that make less than", st, "minProfit", { { 0, "Show all" }, { 100, "1 silver" }, { 1000, "10 silver" },
                 { 10000, "1 gold" }, { 50000, "5 gold" }, { 100000, "10 gold" } }, redo),
-            L.Choice("Only advise buying while each craft returns at least", st, "minRoi", { { 0, "Any profit" }, { 10, "10% back" }, { 20, "20% back" },
-                { 30, "30% back" }, { 50, "50% back" }, { 100, "Double my money" } }, redo),
+            L.Choice("Only advise buying while each craft returns at least", st, "minRoi", (function()
+                local c = { { 0, "Any profit" } }
+                for p = 5, 95, 5 do c[#c + 1] = { p, p .. "% back" } end
+                c[#c + 1] = { 100, "Double my money" }
+                return c
+            end)(), redo),
             L.Choice("Scan speed (reading the auction list)", st, "scanSpeed", { { "smooth", "Smooth (slowest, no stutter)" }, { "fast", "Fast (default)" },
                 { "fastest", "Fastest (game may stutter while reading)" } }),
             L.Choice("Plan to sell within", st, "sellDays", { { 1, "1 day of sales" }, { 2, "2 days of sales (default)" }, { 3, "3 days" }, { 7, "A week" },
@@ -28,6 +32,15 @@ local function Options()
             L.Kon("Also list profitable recipes nobody has learned yet", st, "showUnlearned", redo),
             L.Koff("Hide crafts that lose money", st, "hideLosses", redo),
             L.Kon("Limit \"Buy up to\" to the gold I have on this character", st, "limitByGold", function() if CP.UI and CP.UI.Rebuild then CP.UI.Rebuild() end end),
+        } },
+        { id = "sell", title = "Selling prices", open = true, rows = {
+            L.Choice("Selling: undercut by", st, "undercutMode", { { "copper", "A fixed amount of copper" }, { "percent", "A percentage" } }),
+            L.Slider("Selling: undercut percentage", st, "undercutPct", 0, 30, 0.5, "%.1f"),
+            L.Slider("Selling: undercut copper", st, "undercut", 0, 500, 1),
+            L.Choice("Selling: start from", st, "sellBase", { { "low", "The lowest price at the last scan" }, { "ref", "The reference (median) price" } }),
+            L.Choice("Selling: round prices down to", st, "sellRound", { { "none", "The copper" }, { "silver", "Whole silver" }, { "tensilver", "Ten silver" } }),
+            L.Koff("Selling: never suggest less than the vendor price", st, "sellVendorFloor"),
+            L.Choice("Selling: default duration", st, "sellDuration", { { 1, "12 hours" }, { 2, "24 hours" }, { 3, "48 hours" } }),
         } },
         { id = "ah", title = "Auction house", open = true, rows = {
             (function(r) r.get = function() return CP.Scanner and CP.Scanner.ScanMode and CP.Scanner.ScanMode() or "open" end return r end)(L.Choice("Scan the auction house", st, "scanEvery", { { "manual", "Only when I press Scan AH" }, { "open", "Every time I open it (at most every 15 minutes)" },
@@ -67,13 +80,6 @@ local function Options()
             L.Slider("Divider thickness (pixels)", st, "rowDivSize", 1, 4, 1, nil, function() if CP.AH then CP.AH.ApplyDividers() end end),
             L.Slider("Divider indent from the row edges", st, "rowDivInset", 0, 40, 2, nil, function() if CP.AH then CP.AH.ApplyDividers() end end),
             L.Koff("Shade every other row", st, "rowStripes", function() if CP.AH then CP.AH.ApplyDividers() end end),
-            L.Choice("Selling: undercut by", st, "undercutMode", { { "copper", "A fixed amount of copper" }, { "percent", "A percentage" } }),
-            L.Slider("Selling: undercut percentage", st, "undercutPct", 0, 30, 0.5, "%.1f"),
-            L.Slider("Selling: undercut copper", st, "undercut", 0, 500, 1),
-            L.Choice("Selling: start from", st, "sellBase", { { "low", "The lowest price at the last scan" }, { "ref", "The reference (median) price" } }),
-            L.Choice("Selling: round prices down to", st, "sellRound", { { "none", "The copper" }, { "silver", "Whole silver" }, { "tensilver", "Ten silver" } }),
-            L.Koff("Selling: never suggest less than the vendor price", st, "sellVendorFloor"),
-            L.Choice("Selling: default duration", st, "sellDuration", { { 1, "12 hours" }, { 2, "24 hours" }, { 3, "48 hours" } }),
         } },
         { id = "mmap", title = "Minimap", rows = {
             L.K("Show the minimap button", st, "minimapHide", mm, true),
@@ -81,8 +87,18 @@ local function Options()
     } }
 end
 
+local function Pick(ids)
+    local all, out = AllSections(), {}
+    for _, sec in ipairs(all.sections) do if ids[sec.id] then out[#out + 1] = sec end end
+    return { sections = out }
+end
+local function Options() return Pick({ ah = true, mmap = true }) end
+local function Calc() return Pick({ profit = true, sell = true }) end
+
 CP.WinLook.Setup({
     options = Options,
+    options2 = Calc,
+    options2Name = "Calculations",
     title = "Profiteer",
     media = "Interface\\AddOns\\Profiteer\\Media\\",
     db = function() return ProfiteerDB end,

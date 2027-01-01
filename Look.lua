@@ -2286,7 +2286,8 @@ do   -- add the race and city sigils to the emblem list
     end
 end
 
-local function Target(id) if id == "_opts" then return {} end return Own(id) end
+local function IsOpts(id) return id == "_opts" or id == "_opts2" end
+local function Target(id) if IsOpts(id) then return {} end return Own(id) end
 
 local function MakeRow(parent, id, row, isExtra)
     local c = CreateFrame("Frame", nil, parent)
@@ -2301,7 +2302,7 @@ local function MakeRow(parent, id, row, isExtra)
             if ck ~= row.key and T()[ck] == false then T()[ck] = true end
         end
         -- changing any look setting turns that window's custom look on, so it shows at once
-        if not isExtra and id ~= "_opts" and row.key ~= "enabled" then T().enabled = true end
+        if not isExtra and not IsOpts(id) and row.key ~= "enabled" then T().enabled = true end
     end
     local function set(v)
         put(v)
@@ -2437,7 +2438,7 @@ local function MakeRow(parent, id, row, isExtra)
                 else
                     t[row.key] = v
                 end
-                if not row.set and not isExtra and id ~= "_opts" then t.enabled = true end
+                if not row.set and not isExtra and not IsOpts(id) then t.enabled = true end
                 ApplyAll() RefreshAll()
             end)
         end)
@@ -2485,7 +2486,7 @@ local function MakeRow(parent, id, row, isExtra)
         eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() RefreshAll() end)
         eb:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
         eb:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
-        sw:SetScript("OnClick", function() PickColor((row.tbl and row.tbl()) or T(), row.key, function() if not isExtra and id ~= "_opts" then T().enabled = true end if row.touch then Safe(row.touch, T()) end ApplyAll() RefreshAll() end) end)
+        sw:SetScript("OnClick", function() PickColor((row.tbl and row.tbl()) or T(), row.key, function() if not isExtra and not IsOpts(id) then T().enabled = true end if row.touch then Safe(row.touch, T()) end ApplyAll() RefreshAll() end) end)
         sw:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP") GameTooltip:SetText("Click to pick a color") GameTooltip:Show() end)
         sw:SetScript("OnLeave", function() GameTooltip:Hide() end)
         w.refresh = function()
@@ -2625,8 +2626,9 @@ local function BuildView(id)
     bt:SetText("\"Sync all windows\" is on, so this window follows the first window's look. Turn it off at the top to give this window its own.")
     v.banner:Hide()
     local all = {}
-    if id == "_opts" then
-        local o = cfg.options and cfg.options()
+    if IsOpts(id) then
+        local o
+        if id == "_opts2" then o = cfg.options2 and cfg.options2() else o = cfg.options and cfg.options() end
         for _, sec in ipairs((o and o.sections) or {}) do sec.extra = true all[#all + 1] = sec end
     else
         for _, sec in ipairs(SECTIONS) do all[#all + 1] = sec end
@@ -2729,7 +2731,7 @@ local function ShowTab(id)
         b.sel:SetShown(on)
         b.text:SetTextColor(on and GOLD[1] or 0.85, on and GOLD[2] or 0.85, on and GOLD[3] or 0.85)
     end
-    local look = (id ~= "_opts")
+    local look = not IsOpts(id)
     if win.syncBox then win.syncBox:SetShown(look) win.syncLbl:SetShown(look) win.syncBtn:SetShown(look) end
     if win.resetBtn then win.resetBtn:SetShown(look) end
     if win.hintTxt then win.hintTxt:SetShown(look) end
@@ -2755,7 +2757,7 @@ local function Build()
     win.titleFS = t
     local sub = Text(win, 11, DIM)
     sub:SetPoint("LEFT", t, "RIGHT", 8, -1)
-    sub:SetText(cfg.options and "options and look" or "look and feel")
+    sub:SetText(cfg.options and "options" or "look and feel")
     if cfg.dock then sub:Hide() end   -- the Options and Look tabs at the top right say the same and would sit on top of it
     local x = CreateFrame("Button", nil, win, "UIPanelCloseButton")
     x:SetPoint("TOPRIGHT", 2, 2)
@@ -2862,6 +2864,7 @@ local function Build()
     win.tabs = {}
     local tabList = {}
     if cfg.options then tabList[#tabList + 1] = { id = "_opts", name = cfg.optionsName or "Options" } end
+    if cfg.options2 then tabList[#tabList + 1] = { id = "_opts2", name = cfg.options2Name or "More options" } end
     for _, spec in ipairs(windows) do tabList[#tabList + 1] = spec end
     local extraH = 0
     if #tabList > 1 then
@@ -3147,7 +3150,7 @@ if not _G.AddonWelcome then
         local lines = {
             "Thanks for installing. These add-ons were made to work as a set, so you only have to learn this once:",
             "",
-            "|cffffd100One options menu.|r Every add-on has a button on the minimap, and every add-on's window has an |cffffd100Options and looks|r button. They all open the same kind of menu: pick a theme, change colors, fonts, artwork and corners, and move things around. Press |cffffd100Show me the options|r below to see it in Baggie. The rest work the same way.",
+            "|cffffd100One options menu.|r Every add-on has a button on the minimap, and every add-on's window has an |cffffd100Options|r button. They all open the same kind of menu: pick a theme, change colors, fonts, artwork and corners, and move things around. Press |cffffd100Show me the options|r below to see it in Baggie. The rest work the same way.",
             "",
             "|cffffd100One look for everything.|r Changing the look in one add-on changes them all, so they match. You can switch this off with the sync box in the options menu.",
             "",

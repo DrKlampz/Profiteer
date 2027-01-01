@@ -2,6 +2,8 @@
 
 ## 0.12.81
 
+- Changed: "Only advise buying while each craft returns at least" now starts at 20% and goes up in steps of 5% (5%, 10%, 15%, 20%, and so on). If yours was still on the old 10%, it moves to 20% once.
+- Changed: the options window's subtitle and guide now say just Options. How Profiteer calculates (profit and prices, selling prices and undercuts) has its own Calculations tab next to Options, which keeps the auction house, tooltip and minimap settings.
 - New: a max buy price for each material of a craft. It is what the crafted item sells for, minus the 5% auction house cut and what the other materials cost, shared over how many of that material the craft uses. It shows under the item in the Shopping pane, and a material made from raw materials passes its ceiling down to them.
 - New: listings above the max show their price in red, the total says how many of the units you are about to buy are over it, and the first click on Buy warns once (in the pane and in chat) before you buy above it. Click Buy again to go ahead.
 
