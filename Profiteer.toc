@@ -22,7 +22,9 @@ Intermediates.lua
 Inventory.lua
 Scanner.lua
 Kaching.lua
+#@do-not-package@
 PersonalSounds.lua
+#@end-do-not-package@
 Ledger.lua
 Analyzer.lua
 AHCommon.lua
