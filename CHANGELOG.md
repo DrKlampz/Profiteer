@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.12.84
+
+- New: a watchdog on posting. When opening the sell form, drawing the sell list, posting or hiding the game sell form takes longer than 120 ms, a "slow step" note is saved in the health log with the step and the time, so a stall when posting leaves something to read.
+- Improved: the price history for an item (average price, sales per day) is worked out once a minute per item instead of on every row of every redraw.
+
+## 0.12.83
+
+- New: one shared price source (Price.lua). Every tooltip, the crafted-item tooltip, Level up, disenchant and container values, the crafts list and other add-ons now ask the same place, so the same item no longer shows different prices in different windows. It follows the realm and ruleset you are on. Other add-ons reach it as `ProfiteerAPI`.
+- Changed: Profiteer now keeps and shows only two prices per item, the last scan and the average. The labels are the same everywhere: Last scan, Average price (the middle price of the last scans, 3 or more), Sells for (what a finished craft is valued at) and Costs now.
+- Removed: the highest price and the listing average per item are no longer saved or shown. The item tooltip lost its "AH highest" and "AH average" lines, the scanner and the live price search stopped recording them, and the values already saved are cleared once on the first login. Nothing else used them.
+- Fixed: the crafted-item tooltip valued the finished item at the lowest listing while the crafts list used the lower of the next-lowest price and the average. Both now use "Sells for".
+- Fixed: the item tooltip showed the average from two scans while everything else needed three. It now shows it from three.
+- New: a health check, "price source answers".
+
+## 0.12.82
+
+- Fixed: the Level up window ranked crafts by materials minus what the finished item sells for, so an item that sold high (Green Iron Gauntlets) could beat one with clearly cheaper materials (Green Iron Bracers). It now ranks by what the materials cost you, cheapest first. The Net cost column still shows the cost after selling the result.
+- New: option "Level up: count what the finished craft sells for when ranking" (Calculations tab, off by default) to rank by net cost again.
+
 ## 0.12.81
 
 - Changed: "Only advise buying while each craft returns at least" now starts at 20% and goes up in steps of 5% (5%, 10%, 15%, 20%, and so on). If yours was still on the old 10%, it moves to 20% once.

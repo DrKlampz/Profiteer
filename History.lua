@@ -93,10 +93,21 @@ end
 --   median   median reference price over the window
 --   samples  number of scans behind it
 --   perDay   estimated units sold per day (nil until enough observed time)
+local statsCache = setmetatable({}, { __mode = "k" })
 function H.Stats(id)
   local list = CP.db and CP.db.history[id]
   if not list or #list == 0 then return nil end
   local now = time()
+  -- the same answer for the same history for a minute: windows ask for it per row, several times per redraw
+  local c = statsCache[list]
+  local last = list[#list]
+  if c and c.n == #list and c.t == last.t and now - c.at < 60 then return c.st end
+  local st = H.StatsRaw(list, now)
+  statsCache[list] = { n = #list, t = last.t, at = now, st = st }
+  return st
+end
+
+function H.StatsRaw(list, now)
   local refs, sold, dt = {}, 0, 0
   for i = #list, 1, -1 do
     local s = list[i]

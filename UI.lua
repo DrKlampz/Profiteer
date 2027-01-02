@@ -135,7 +135,7 @@ local function ShowTooltip(self)
   local p = CP.db.prices[g.id]
   if not dup then GameTooltip:AddDoubleLine("AH lowest", CP.Money(p and p.min), 1, 1, 1, 1, 1, 1) end
   if not dup then GameTooltip:AddDoubleLine("Sells now (lowest listing, net of AH cut)", g.liveSell and CP.Money(math.floor(g.liveSell)) or "none", 1, 1, 1, 1, 1, 1) end
-  GameTooltip:AddDoubleLine("AH reference (next-lowest price)", CP.Money(p and p.ref), 1, 1, 1, 1, 1, 1)
+  GameTooltip:AddDoubleLine(CP.PriceSrc.Label("reference"), CP.Money(p and p.ref), 1, 1, 1, 1, 1, 1)
   GameTooltip:AddDoubleLine("Listings / units", ((p and p.n) or 0) .. " / " .. ((p and p.qty) or 0), 1, 1, 1, 1, 1, 1)
   local st = CP.History.Stats(g.id)
   if st and st.median and not dup then

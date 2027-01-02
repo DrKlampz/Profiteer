@@ -512,6 +512,15 @@ S.Profiteer = function()
         local n = 0 for _ in pairs(db().prices or {}) do n = n + 1 end
         return n > 0, n .. " items with prices"
     end)
+    T("price source answers", function()
+        if type(_G.ProfiteerAPI) ~= "table" then return false, "price source is missing" end
+        local id
+        for k, p in pairs(db().prices or {}) do if p.min then id = k break end end
+        if not id then return "info", "no prices yet, scan the auction house" end
+        local v = _G.ProfiteerAPI.Price(id, "last")
+        local m = _G.ProfiteerAPI.Price(id, "sell")
+        return v ~= nil, ("item %d: last scan %s, sells for %s"):format(id, tostring(v), tostring(m))
+    end)
     T("history functions present", function() return NS.History ~= nil and type(NS.History.Record) == "function" and type(NS.History.RecordLite) == "function" end)
     T("scan-all history is on", function() return (db().settings or {}).scanAll ~= false end)
     T("last completed scan", function() return "info", Age(db().lastScan) end)

@@ -194,7 +194,7 @@ local function Finish()
     local p = a.prices
     table.sort(p)
     local entry = { qty = a.qty, n = #p, time = now, min = p[1], ref = (#p >= 3) and p[2] or p[1],
-                    max = p[#p], avg = (a.qty > 0 and a.sum) and (math.floor(a.sum / a.qty * 100 + 0.5) / 100) or nil }
+                    }
     prices[id] = entry
     priced = priced + 1
   end

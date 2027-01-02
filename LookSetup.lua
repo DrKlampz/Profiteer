@@ -31,6 +31,7 @@ local function AllSections()
             L.Kon("Only recipes a character has learned (hides the rest)", st, "learnedOnly", redo),
             L.Kon("Also list profitable recipes nobody has learned yet", st, "showUnlearned", redo),
             L.Koff("Hide crafts that lose money", st, "hideLosses", redo),
+            L.Koff("Level up: count what the finished craft sells for when ranking", st, "levelResale", function() if CP.Leveling and CP.Leveling.Refresh then CP.Leveling.Refresh() end end),
             L.Kon("Limit \"Buy up to\" to the gold I have on this character", st, "limitByGold", function() if CP.UI and CP.UI.Rebuild then CP.UI.Rebuild() end end),
         } },
         { id = "sell", title = "Selling prices", open = true, rows = {

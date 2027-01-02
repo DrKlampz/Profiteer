@@ -125,11 +125,16 @@ function T.Tip(tip, id)
     tip:AddDoubleLine("Materials", "|cff888888some have no price|r", 1, 0.82, 0, 1, 1, 1)
   end
 
-  local p = d.prices[id]
-  if p and p.min then
-    tip:AddDoubleLine("Sells at the AH", CP.Money(p.min) .. "  |cff888888(" .. CP.Money(math.floor(p.min * (1 - cut) + 0.5)) .. " after the cut)|r", 1, 1, 1, 1, 1, 1)
+  local PS = CP.PriceSrc
+  local sellAt = PS.Get(id, "sell")
+  local lowest = PS.Get(id, "last")
+  if sellAt then
+    tip:AddDoubleLine(PS.Label("sell"), CP.Money(sellAt) .. "  |cff888888(" .. CP.Money(math.floor(sellAt * (1 - cut) + 0.5)) .. " after the cut)|r", 1, 1, 1, 1, 1, 1)
+    if lowest and lowest ~= sellAt then tip:AddDoubleLine("  " .. PS.Label("last"), CP.Money(lowest), 0.7, 0.7, 0.7, 0.7, 0.7, 0.7) end
+  elseif lowest then
+    tip:AddDoubleLine(PS.Label("last"), CP.Money(lowest) .. "  |cff888888(" .. CP.Money(math.floor(lowest * (1 - cut) + 0.5)) .. " after the cut)|r", 1, 1, 1, 1, 1, 1)
   else
-    tip:AddDoubleLine("Sells at the AH", "|cff888888none listed|r", 1, 1, 1, 1, 1, 1)
+    tip:AddDoubleLine(PS.Label("sell"), "|cff888888none listed|r", 1, 1, 1, 1, 1, 1)
   end
   local fn = (C_Item and C_Item.GetItemInfo) or GetItemInfo
   local sell = fn and select(11, fn(id))
@@ -139,9 +144,10 @@ function T.Tip(tip, id)
   if d.vendor[id] then
     tip:AddDoubleLine("Vendor sells it for", CP.Money(d.vendor[id]), 1, 1, 1, 1, 1, 1)
   end
-  if complete and p and p.min then
-    local net = p.min * (1 - cut) * (r.yield or 1)
-    tip:AddDoubleLine("Profit per craft at the AH", CP.Money(net - total), 1, 1, 1, 1, 1, 1)
+  local basisSell = sellAt or lowest
+  if complete and basisSell then
+    local net = basisSell * (1 - cut) * (r.yield or 1)
+    tip:AddDoubleLine("Profit per craft", CP.Money(net - total), 1, 1, 1, 1, 1, 1)
     -- the same craft with every material bought as it is (no making the middle steps yourself), and with the
     -- materials gathered yourself (free, except what only a vendor sells)
     local bought, gathered, okB = 0, 0, true

@@ -27,6 +27,7 @@ local DEFAULTS = {
   settings = {
     ahCut = 0.05,          -- AH cut on a sale
     minProfit = 0,         -- copper
+    levelResale = false,   -- Level up: rank crafts by materials only (true) counts what the finished item sells for
     minRoi = 20,           -- percent: "Buy up to" and the plan stop where the next craft returns less than this
     minListed = 3,         -- hide outputs with fewer units listed than this (one listing isn't a market)
     craftableOnly = false,
@@ -217,6 +218,25 @@ function CP.Safe(label, fn)
   return function(...)
     local ok, err = pcall(fn, ...)
     if not ok then CP.RecordError(label, err) end
+  end
+end
+
+-- Watchdog: run fn as usual; when one call takes longer than 120 ms, note it in the health log (which step, how long),
+-- so a game stall leaves something to look at
+local slowAt = {}
+function CP.Slow(label, fn)
+  return function(...)
+    local t0 = debugprofilestop()
+    local a, b, c, d = fn(...)
+    local ms = debugprofilestop() - t0
+    if ms > 120 and CP.Issue then
+      local now = time()
+      if not slowAt[label] or now - slowAt[label] > 60 then
+        slowAt[label] = now
+        CP.Issue("note", "slow step", ("%s took %d ms"):format(label, ms))
+      end
+    end
+    return a, b, c, d
   end
 end
 
@@ -468,6 +488,13 @@ f:SetScript("OnEvent", CP.Safe("init", function(_, event, arg1, arg2)
     if not CP.db.settings.roi20 then
       CP.db.settings.roi20 = true
       if CP.db.settings.minRoi == 10 then CP.db.settings.minRoi = 20 end
+    end
+    -- only the last scan and the average are kept per item now: drop the saved highest price and listing average
+    if not CP.db.priceTrim then
+      CP.db.priceTrim = true
+      for _, e in pairs(CP.db.prices or {}) do
+        if type(e) == "table" then e.max = nil e.avg = nil end
+      end
     end
     -- schema 4: earlier versions saved recipe names as item names ("Smelt Copper" for Copper Bar).
     -- Drop the saved names; WarmNames rebuilds them from the game's real item names.

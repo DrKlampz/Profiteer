@@ -198,8 +198,7 @@ local function ItemName(id)
 end
 
 local function Price(id)
-  local p = CP.db and CP.db.prices and CP.db.prices[id]
-  return p and (p.min or p.ref)
+  return (CP.PriceSrc.First(id, "sell", "last"))
 end
 
 function O.Tip(tip, id)

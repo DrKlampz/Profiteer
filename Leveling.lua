@@ -113,8 +113,14 @@ local function Rows(prof)
       end
     end
   end
+  -- cheapest first by what the materials cost you; only when asked does what the finished item sells for count
+  local resale = CP.db.settings.levelResale
   table.sort(out, function(a, b)
     if a.diff ~= b.diff then return a.diff < b.diff end
+    if resale then
+      if a.net ~= b.net then return a.net < b.net end
+    elseif a.pay ~= b.pay then return a.pay < b.pay end
+    if a.full ~= b.full then return a.full < b.full end
     return a.net < b.net
   end)
   return out, noprice, lv
@@ -161,8 +167,9 @@ function V.Refresh()
     f.pick:SetText("")
   else
     local b = rows[1]
-    f.head:SetText(("Cheapest %s: |cffffffff%s|r  -  you pay %s, net %s per craft"):format(
-      b.diff == 0 and "sure skill point" or "likely skill point", b.name, CP.Money(b.pay), CP.Money(b.net)))
+    f.head:SetText(("Cheapest %s: |cffffffff%s|r  -  you pay %s in materials%s per craft"):format(
+      b.diff == 0 and "sure skill point" or "likely skill point", b.name, CP.Money(b.pay),
+      b.back and (", " .. CP.Money(b.net) .. " after selling it") or ""))
     local n = math.max(1, b.can)
     f.pick:SetText(b.diff == 0 and "Orange: every craft gives a skill point. Open the window again after crafting; the list re-ranks."
       or "Yellow: a skill point is likely but not certain. No orange craft has a price yet.")

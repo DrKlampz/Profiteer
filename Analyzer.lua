@@ -70,35 +70,14 @@ end
 -- Price we expect to sell an item at. "safe" (default) uses the lower of the
 -- current reference price and the two-week median, so a temporary spike can't
 -- inflate a craft's profit. "current" uses today's reference price only.
-function CP:SellPrice(id)
-  local p = self.db.prices[id]
-  local cur = p and p.ref
-  if not cur then return nil end
-  if self.db.settings.priceBasis == "current" then return cur end
-  local st = CP.History.Stats(id)
-  if st and st.median and st.samples >= 3 then return math.min(cur, st.median) end
-  return cur
-end
+function CP:SellPrice(id) return (CP.PriceSrc.Get(id, "sell")) end
 
 -- Live prices: what the auction house shows right now (the lowest listing at the last look), with no averaging,
 -- no two-week median and no lowball protection. Shown beside the prices the ranking uses.
-function CP:LiveBuy(id)
-  local p = self.db.prices[id]
-  local ah = p and p.min
-  local v = self.db.vendor[id]
-  if v and (not ah or v <= ah) then return v end
-  return ah
-end
+function CP:LiveBuy(id) return (CP.PriceSrc.Get(id, "live")) end
 -- Average buy price: what the item has typically cost over the last two weeks (median of the scans), the current
 -- lowest listing when there is not enough history, or the vendor price.
-function CP:AvgBuy(id)
-  local p = self.db.prices[id]
-  local v = self.db.vendor[id]
-  local st = CP.History and CP.History.Stats and CP.History.Stats(id)
-  local avg = (st and st.median and st.samples >= 3) and st.median or (p and p.min)
-  if v and (not avg or v <= avg) then return v end
-  return avg
-end
+function CP:AvgBuy(id) return (CP.PriceSrc.Get(id, "buy")) end
 
 -- cheapest way to get one of an item with the given buy price (buy it, or make it from materials priced the same way)
 function CP:ReagentBy(id, priceFn, depth, seen)
@@ -163,9 +142,7 @@ function CP:AvgCraft(g)
     if not c then cost = nil break end
     cost = cost + c * rg.count
   end
-  local st = CP.History and CP.History.Stats and CP.History.Stats(g.id)
-  local p = self.db.prices[g.id]
-  local unit = (st and st.median and st.samples >= 3) and st.median or (p and (p.ref or p.min))
+  local unit = CP.PriceSrc.Get(g.id, "market")
   local sell = unit and unit * (g.yield or 1) * (1 - (self.db.settings.ahCut or 0.05)) or nil
   return cost, sell
 end

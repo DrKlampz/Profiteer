@@ -25,6 +25,7 @@ Kaching.lua
 PersonalSounds.lua
 Ledger.lua
 Analyzer.lua
+Price.lua
 AHCommon.lua
 LivePrice.lua
 SearchWatch.lua

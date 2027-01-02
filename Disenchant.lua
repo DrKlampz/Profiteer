@@ -49,9 +49,7 @@ function DE.Outcomes(quality, ilvl, isWeapon)
 end
 
 local function Price(id)
-  local p = CP.db and CP.db.prices and CP.db.prices[id]
-  if not p then return nil end
-  return p.min or p.ref
+  return (CP.PriceSrc.First(id, "sell", "last"))
 end
 
 local seen = {}

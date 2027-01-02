@@ -447,6 +447,7 @@ function Sl.Draw()
   W.sug:SetText(hint and ("|cff888888suggested|r " .. H.Money(hint)) or "|cff888888no suggestion (no scan data)|r")
   W.post:SetText(#sizes > 1 and ("Post " .. #sizes .. " auctions") or "Post auction")
 end
+Sl.Draw = CP.Slow("drawing the sell list", Sl.Draw)
 
 local function Pick(e)
   if gameMode and Sl.FromGameSell then Sl.FromGameSell() end
@@ -503,6 +504,7 @@ function Sl.KeepGameFormAway()
     if f and f.IsShown and f:IsShown() then pcall(f.Hide, f) end
   end
 end
+Sl.KeepGameFormAway = CP.Slow("hiding the game sell form", Sl.KeepGameFormAway)
 function Sl.FromGameSell()
   if not gameMode then return end
   gameMode = false
@@ -804,6 +806,7 @@ local function ToEmbeddedGameSell(info)
     end)
   end)
 end
+ToEmbeddedGameSell = CP.Slow("opening the sell form", ToEmbeddedGameSell)
 
 EndNativeSellObservation = function()
   nativeSellMode = false
@@ -937,6 +940,7 @@ local function PostNext()
   Sl.Draw()
   return
 end
+PostNext = CP.Slow("posting next", PostNext)
 
 local function Post()
   local e = Selected()
@@ -950,6 +954,7 @@ local function Post()
   Sl.Draw()
   PostNext()
 end
+Post = CP.Slow("posting", Post)
 
 local function ControlValue(frame, controlName, methodName)
   local control = frame and frame[controlName]
